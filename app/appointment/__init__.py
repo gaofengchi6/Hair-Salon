@@ -1,4 +1,4 @@
 from flask import Blueprint
-from app.appointment.forms import AppointForm 
+from . import routes 
 appoint_bp = Blueprint('appoint', __name__, template_folder='templates')
 
