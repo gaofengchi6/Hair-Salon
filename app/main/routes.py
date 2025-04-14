@@ -1,5 +1,6 @@
-from flask import Blueprint, render_template
-main_bp = Blueprint('main', __name__)
+from flask import render_template
+from . import main_bp
+
 @main_bp.route('/')
 def home():
     return render_template('home.html')
