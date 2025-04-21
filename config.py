@@ -7,5 +7,3 @@ class Config:
     DATABASE_PASSWORD = os.environ.get("DATABASE_PASSWORD")
     DB_PORT = os.environ.get("DB_PORT")
     SECRET_KEY=os.environ.get("SECRET_KEY", secrets.token_hex(24))
-
-
