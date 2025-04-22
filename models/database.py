@@ -2,6 +2,7 @@ import psycopg2
 import os
 # from .data_classes import 
 from config import Config 
+from app.report.report import Report
 
 class Database:
     def __init__(self, autocommit=True):
@@ -69,7 +70,27 @@ class Database:
             print('Invalid Path')
  
 
+def get_prof_reports(self, prof_id):
+    '''Returns a list of reports based on the provided prof_id'''
+    qry = f'select * from salon_report where prof_id = {prof_id}'
+    with self.__connection.cursor() as curr:
+        try:
+            curr.execute(qry)
+            res = curr.fetchall()
+            reports = [Report(*res) for r in res]
+            return 
+        except Exception as e:
+            print(e)
 
+def has_appointment(self, client_id, prof_id):
+    '''Check if client has appointment with professional'''
+    qry = f'select 1 from salon_appointment where consumer_id = {client_id} and provider_id = {prof_id}'
+    with self.__connection.cursor() as curr:
+        try:
+            curr.execute(qry)
+            return curr.fetchone() is not None
+        except Exception as e:
+            print(e)
 
 import pdb
 db = Database()

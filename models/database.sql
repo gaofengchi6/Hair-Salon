@@ -111,23 +111,24 @@ INSERT INTO SALON_APPOINTMENT (status ,slot ,venue ,consumer_id  ,provider_id,  
 -- SALON_REPORT TABLE
 CREATE TABLE salon_report (
     report_id SERIAL PRIMARY KEY,
-    appointment_id INTEGER,
-    status VARCHAR(10) DEFAULT 'inactive',
+    provider_id INTEGER,
+    consumer_id INTEGER,
+    report_message VARCHAR(255),
     date_report DATE DEFAULT CURRENT_DATE,
-    feedback_professional VARCHAR(500),
-    feedback_client VARCHAR(500),
-    FOREIGN KEY (appointment_id) REFERENCES salon_appointment(appointment_id)
+    FOREIGN KEY (appointment_id) REFERENCES salon_appointment(appointment_id),
+    FOREIGN KEY (consumer_id) REFERENCES salon_user(user_id),
+    FOREIGN KEY (provider_id) REFERENCES salon_user(user_id)
 );
 
    
-INSERT INTO SALON_REPORT (appointment_id, status ,feedback_client ,feedback_professional) VALUES  
-  (1, 'closed', 'was a good hour', 'any time' );
-INSERT INTO SALON_REPORT (appointment_id, status ,feedback_client ,feedback_professional) VALUES  
-  (2, 'grieve', 'Discrimination', 'any thing from this entitled client!' );
-INSERT INTO SALON_REPORT (appointment_id, status ,feedback_client ,feedback_professional) VALUES 
- (3, 'closed', 'nice job', 'thansk!' );
-INSERT INTO SALON_REPORT (appointment_id, status ,feedback_client ,feedback_professional) VALUES 
-   (4, 'done', 'ok', 'ok??' );
+INSERT INTO SALON_REPORT (provider_id ,consumer_id ,report_message, date_report) VALUES  
+  (9, 3, 'was a good hour', '2025-04-22' );
+INSERT INTO SALON_REPORT (provider_id ,consumer_id ,report_message, date_report) VALUES  
+  (11, 3, 'nice work thanks', '2025-04-21' );
+INSERT INTO SALON_REPORT (provider_id ,consumer_id ,report_message, date_report) VALUES  
+  (10, 4, 'would recommend', '2025-04-20' );
+INSERT INTO SALON_REPORT (provider_id ,consumer_id ,report_message, date_report) VALUES  
+  (12, 7, 'doesnt know how to cut thick hair clearly', '2025-04-19' );
 COMMIT;
 --------------SALON_SERVICE___________________
 --CREATE TABLE SALON_SERVICE
