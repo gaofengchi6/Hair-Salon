@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Register{% endblock %}
+
+{% block right_col %}
+<h2>Register</h2>
+<form method="POST">
+    {{ form.hidden_tag() }}
+    <p>{{ form.user_name.label }}<br>{{ form.user_name }}</p>
+    <p>{{ form.email.label }}<br>{{ form.email }}</p>
+    <p>{{ form.password.label }}<br>{{ form.password }}</p>
+    <p>{{ form.confirm_password.label }}<br>{{ form.confirm_password }}</p>
+    <p>{{ form.user_type.label }}<br>{{ form.user_type }}</p>
+    <p>{{ form.submit }}</p>
+</form>
+{% endblock %}

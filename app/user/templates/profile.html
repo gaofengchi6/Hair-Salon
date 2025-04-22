@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - Hair Salon{% endblock %}
+
+{% block right_col %}
+<h2>Update Profile</h2>
+<form method="POST" enctype="multipart/form-data">
+    {{ form.hidden_tag() }}
+    <p>{{ form.email.label }}<br>{{ form.email }}</p>
+    <p>{{ form.phone_number.label }}<br>{{ form.phone_number }}</p>
+    <p>{{ form.address.label }}<br>{{ form.address }}</p>
+    <p>{{ form.user_image.label }}<br>{{ form.user_image }}</p>
+    <p>{{ form.submit }}</p>
+</form>
+{% endblock %}
