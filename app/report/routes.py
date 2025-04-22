@@ -5,13 +5,25 @@ from . import report_bp
 from .forms import AddReportForm, ModifyReportForm 
 
 
-@report_bp.route('/reports/<int:prof_id>', methods=['GET', 'POST'])
+@report_bp.route('/reports/<int:prof_id>')
 def view_reports(prof_id):
     '''
-    Displays all reports for a given professional and
-    if the user is logged in, they can submit a new report using the form.
+    Displays all reports for a given professional
     '''
-    form = AddReportForm()
-    
 
+    reports = db.get_prof_reports(prof_id)
+    # find a way to fetch username of prof using reports list
+    prof_name = reports[0]
+
+    return render_template('reports.html', prof_name = prof_name, reports=reports)
+
+    
+@report_bp.route('/reports/<int:prof_id>/add', methods=['GET', 'POST'])
+def add_report(prof_id):
+    '''
+    Displays all reports for a given professional and
+    allow user to create a new report if they have/had appointment with professional
+    '''
+    reports = db.get_prof_reports(prof_id)
+    prof_name = reports[0]
 

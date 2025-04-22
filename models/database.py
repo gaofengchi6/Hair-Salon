@@ -72,13 +72,13 @@ class Database:
 
 def get_prof_reports(self, prof_id):
     '''Returns a list of reports based on the provided prof_id'''
-    qry = f'select * from salon_report where prof_id = {prof_id}'
+    qry = f'select * from salon_report where provider_id = {prof_id}'
     with self.__connection.cursor() as curr:
         try:
             curr.execute(qry)
             res = curr.fetchall()
-            reports = [Report(*res) for r in res]
-            return 
+            reports = [Report(*r) for r in res]
+            return reports
         except Exception as e:
             print(e)
 
