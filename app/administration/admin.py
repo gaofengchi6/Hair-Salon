@@ -13,17 +13,6 @@ class Admin:
         except Exception as e:
             return False
 
-    def warn_member(self, member_id):
-        try:
-            query = "UPDATE salon_user SET warnings = warnings + 1 WHERE user_id = %s"
-            with db.get_cursor() as cursor:
-                cursor.execute(query, (member_id,))
-                db.db_conn().commit()
-                return True
-        except Exception as e:
-            print("Error warning member:", e)
-            return False
-
     def delete_appointment(self, appointment_id):
         try:
             with db.get_cursor() as cursor:
