@@ -1,45 +1,79 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request
-from flask_login import login_user, logout_user, login_required, current_user
 from models.database import db
 from . import admin_bp
-from .forms import EditMemberForm, AddMemberForm, AddAppointmentForm, EditAppointmentForm, AddReportForm, EditReportForm
-
-#implement delete routes and edit member, warn member and block memeber first
-
+from app.user.user import User
+from app.administration.admin import Admin
+from .forms import EditMemberForm, AddMemberForm
 
 @admin_bp.route('/add_member', methods=['GET', 'POST'])
-@login_required
 def add_member():
     form = AddMemberForm()
     if form.validate_on_submit():
-        #not implemented yet
-        flash('Member added successfully!', 'success')
-        #return redirect(url_for('admin_bp.'))
+        user = User.create_user(
+            user_name=form.username.data,
+            password=form.password.data,
+            email=form.email.data,
+            user_type=form.user_type.data,
+            phone_number=form.phone.data,
+            address=form.address.data,
+            age=form.age.data
+        )
+        if user:
+            flash('Member added successfully!', 'success')
+        else:
+            flash('Failed to add member.', 'danger')
+        #return redirect(url_for('admin_bp.add_member'))
     return render_template('admin.html', form=form)
 
 @admin_bp.route('/edit_member/<int:member_id>', methods=['GET', 'POST'])
-@login_required
 def edit_member(member_id):
     form = EditMemberForm()
+    user = User.get_by_id(member_id)
+    if not user:
+        flash('Member not found!', 'danger')
+        #return redirect(url_for('admin_bp.members'))
     if form.validate_on_submit():
-        flash('Member updated successfully!', 'success')
-        return redirect(url_for('admin_bp.members'))
+        success = User.update_user(
+            user_id=member_id,
+            user_name=form.username.data,
+            password=user.password_hash, 
+            email=form.email.data,
+            user_type=form.user_type.data,
+            phone_number=form.phone.data,
+            address=form.address.data,
+            age=form.age.data,
+            speciality=user.speciality,
+            access_level=user.access_level,
+            user_image=user.user_image,
+            pay_rate=user.pay_rate,
+            active=user.active
+        )
+        if success:
+            flash('Member updated successfully!', 'success')
+        else:
+            flash('Failed to update member.', 'danger')
+        #return redirect(url_for('admin_bp.members'))
     return render_template('admin.html', form=form)
 
 @admin_bp.route('/delete_member/<int:member_id>', methods=['POST'])
-@login_required
 def delete_member(member_id):
-    flash('Member deleted successfully!', 'success')
-    return render_template('admin.html')
+    admin = Admin(member_id)
+    if admin.delete_member(member_id):
+        flash('Member deleted successfully!', 'success')
+    else:
+        flash('Failed to delete member.', 'danger')
+    #return redirect(url_for('admin_bp.members'))
 
 @admin_bp.route('/warn_member/<int:member_id>', methods=['POST'])
-@login_required
 def warn_member(member_id):
-    flash('Member warned successfully!', 'warning')
-    return render_template('admin.html')
+    admin = Admin(member_id)
+    if admin.warn_member(member_id):
+        flash('Member warned successfully!', 'warning')
+    else:
+        flash('Failed to warn member.', 'danger')
+    #return redirect(url_for('admin_bp.members'))
 
 @admin_bp.route('/add_appointment', methods=['GET', 'POST'])
-@login_required
 def add_appointment():
     form = AddAppointmentForm()
     if form.validate_on_submit():
@@ -49,7 +83,6 @@ def add_appointment():
     return render_template('admin.html', form=form)
 
 @admin_bp.route('/edit_appointment/<int:appointment_id>', methods=['GET', 'POST'])
-@login_required
 def edit_appointment(appointment_id):
     form = EditAppointmentForm()
     if form.validate_on_submit():
@@ -59,14 +92,15 @@ def edit_appointment(appointment_id):
     return render_template('admin.html', form=form)
 
 @admin_bp.route('/delete_appointment/<int:appointment_id>', methods=['POST'])
-@login_required
 def delete_appointment(appointment_id):
-    #not implemented yet
-    flash('Appointment deleted successfully!', 'success')
-    return render_template('admin.html')
+    admin = Admin(appointment_id)
+    if admin.delete_appointment(appointment_id):
+        flash('Appointment deleted successfully!', 'success')
+    else:
+        flash('Failed to delete appointment.', 'danger')
+    #return redirect(url_for('admin_bp.appointments'))
 
 @admin_bp.route('/add_report', methods=['GET', 'POST'])
-@login_required
 def add_report():
     form = AddReportForm()
     if form.validate_on_submit():
@@ -76,7 +110,6 @@ def add_report():
     return render_template('admin.html', form=form)
 
 @admin_bp.route('/edit_report/<int:report_id>', methods=['GET', 'POST'])
-@login_required
 def edit_report(report_id):
     form = EditReportForm()
     if form.validate_on_submit():
@@ -86,9 +119,11 @@ def edit_report(report_id):
     return render_template('admin.html', form=form)
 
 @admin_bp.route('/delete_report/<int:report_id>', methods=['POST'])
-@login_required
 def delete_report(report_id):
-    #not implemented yet
-    flash('Report deleted successfully!', 'success')
-    return render_template('admin.html')
+    admin = Admin(report_id)
+    if admin.delete_report(report_id):
+        flash('Report deleted successfully!', 'success')
+    else:
+        flash('Failed to delete report.', 'danger')
+    #return redirect(url_for('admin_bp.reports'))
 
