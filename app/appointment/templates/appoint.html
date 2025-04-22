@@ -8,7 +8,7 @@
     <section id="manage_appt">
         <!-- changes to either create appointment or modify appoinment -->
         <h2>{{user_action}}</h2>
-        <form action="{{url_for('appt.home')}}" method="POST">
+        <form action="{{url_for('appt.appoint')}}" method="POST">
             {{ appt_form.hidden_tag() }}
             <fieldset id="top_right_form">
                 <legend>**New Appointment</legend>
@@ -137,12 +137,21 @@
                 </section>
             </fieldset>
 
-            <fieldset id="bottom_left_form">
-                <section id="appt_details">
+            {{modify_section}}
+            <fieldset id="bottom_left_form" >
+                <section id="appt_details" display="none">
                     <h2>APPOINTMENT DETAILS</h2>
                     <!-- redirect? -->
-                     
+                    {% for appt in appointments %}
+                        <section class="appt_details">
+                            {{appt.print_details() | safe}}
+                        </section>
+                    {% endfor %}
+                </section>
 
+                <section id="default_details_section">
+                    <p>This is to show the appt details</p>
+                    <p>click an appointment to see more info about that appointment</p>
                 </section>
                 
             </fieldset>
@@ -165,10 +174,9 @@
             <p>Status: {{appt.status}}</p>
 
 
-            <p><a href="{{url_for('appoint.show_appt_details')}}">show details</a></p>
-            <!-- JAVASCRIPT? -->
-            <p>MODIFY</p>
-            <P>DELETE</P>
+            <p><a href="{{url_for('appoint_bp.show_appt_details', appt_id=appt.appt_id)}}">show details</a></p>
+            <p><a href="{{url_for('appoint_bp.modify_appt')}}">MODIFY</a></p>
+            <P><a href="{{url_for('appoint_bp.delete_appt')}}">DELETE</a></P>
         </section>
     {% endfor %}
 {% endblock %}

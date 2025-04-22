@@ -84,7 +84,7 @@ CREATE TABLE salon_appointment (
     consumer_name VARCHAR(15) NOT NULL,
     provider_name VARCHAR(15) NOT NULL,
     service_duration SMALLINT DEFAULT 1,
-    price INTEGER NOT NULL
+    price INTEGER DEFAULT 0
     
 
 

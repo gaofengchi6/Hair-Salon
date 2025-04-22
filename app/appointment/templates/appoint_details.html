@@ -1,8 +1,12 @@
 {% extends base.html' %}
 {% block left_col %}
-
+<h2>This is the appoinment details page</h2>
 {% endblock %}
 
 {% block right_col %}
-
+    {% for appt in appointments %}
+        <section class="appt_details">
+            {{appt.print_details() | safe}}
+        </section>
+    {% endfor %}
 {% endblock %}

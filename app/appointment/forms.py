@@ -14,3 +14,7 @@ class appt_forms(FlaskForm):
     duration = DateTimeField(label="dur", validators=[DataRequired()])
     price = IntegerField(label="price:", validators=[DataRequired(), NumberRange(min=10, max=2500)])
     submit = SubmitField('Create Appointment')
+
+
+class modify_appt(FlaskForm):
+    ''
