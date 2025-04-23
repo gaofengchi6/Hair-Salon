@@ -69,6 +69,107 @@ class Database:
             print('Invalid Path')
  
 
+    def get_all_records(self, table):
+        '''Returns a list of all records from table'''
+        qry=f"""
+            SELECT * FROM {table}
+            """
+        self.cursor = self.get_cursor()
+
+        try:
+            self.cursor.execute(qry)
+            results = self.cursor.fetchall()
+            return results
+        except Exception as e:
+            print(e)
+        if self.cursor:
+            self.cursor.close()
+        self.close()
+
+    # --------------------
+    def get_single_record(self, table, col_name, cond):
+        '''Returns an object based on the provided condition'''
+        self.cursor = self.get_cursor()
+        
+        if isinstance(cond, str):
+            cond = f"'{cond}'"
+        qry = f"""
+            SELECT * FROM {table} WHERE {col_name}={cond}
+            """
+
+        try:
+            self.cursor.execute(qry)
+            #fetching all in the case that the sections have the same class but in diferent classrooms
+            if table == "section":
+                return self.cursor.fetchall()
+            return self.cursor.fetchone()
+        except Exception as e:
+            print(e)
+        if self.cursor:
+            self.cursor.close()
+        self.close()
+    # ---------------------  
+
+    def insert_into_table(self, table, **values):
+        '''
+        Add an set of record to a specific table in the database
+        '''
+        self.cursor = self.get_cursor()
+        columns=", ".join(values.keys())
+        input_values=", ".join(
+            f"'{v}'" if isinstance(v, str) else f"{v}" for v in values.values()
+        )
+
+        qry= f"""
+            INSERT INTO {table}({columns})
+            VALUES ({input_values})
+            """
+        try:
+            self.cursor.execute(qry)
+        except Exception as e:
+            print(e)
+        if self.cursor:
+            self.cursor.close()
+        self.close()
+
+    def get_nber_of_records(self, table):
+        self.cursor=self.get_cursor()
+        qry=f"""
+            SELECT COUNT(*) FROM {table}
+            """
+
+        try:
+            self.cursor.execute(qry)
+            return self.cursor.fetchone()
+        except Exception as e:
+            print(e)
+        if self.cursor:
+            self.cursor.close()
+        self.close()
+
+    def update_table(self, table, col, new_val, id_col, cond):
+        # Convert new_val to appropriate type
+        if isinstance(new_val, int):
+            new_val = str(new_val)
+        else:
+            new_val = f"'{new_val}'"
+            
+        if isinstance(cond, int):
+            cond = str(cond)
+        else:
+            cond = f"'{cond}'"
+            
+        qry = f"""
+            UPDATE {table} 
+            SET {col} = {new_val} 
+            WHERE {id_col} = {cond}
+        """
+        
+        with self.get_cursor() as curr:
+            try:
+                curr.execute(qry)
+            except Exception as e:
+                print(f"Error updating table: {e}")
 
 
 import pdb
