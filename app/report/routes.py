@@ -1,7 +1,6 @@
-from flask import render_template, redirect, url_for, flash, request, session
-from flask_login import login_user, logout_user, login_required, current_user
-from models.database import db
-from app.user import User
+from flask import render_template, redirect, url_for, flash, session
+from app.user.user import User, db
+# from models.database import db
 from . import report_bp
 from .forms import AddReportForm, ModifyReportForm 
 
@@ -43,7 +42,8 @@ def add_report(prof_id):
             return redirect(url_for('report_bp.add_report', prof_id=prof_id))
 
 
-    return render_template('reports.html', reports = reports, prof_name = prof_name, form = form, prof_id = prof_id, user=user)
+    return render_template('reports.html', reports = reports, prof_name = prof_name, 
+                           form = form, prof_id = prof_id, user=user, form_mode='add')
 
     
 @report_bp.route('/reports/<int:prof_id>/modify/<int:report_id>', methods=['GET', 'POST'])
@@ -83,6 +83,7 @@ def modify_report(prof_id, report_id):
     # fill message field with current message for report
     form.report_message.data = report.message
 
-    return render_template('reports.html', reports = reports, prof_name = prof_name, form = form, prof_id = prof_id, user=user)
+    return render_template('reports.html', reports = reports, prof_name = prof_name,
+                        form = form, prof_id = prof_id, user=user, form_mode='modify')
 
 

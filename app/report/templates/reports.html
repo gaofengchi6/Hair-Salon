@@ -1,9 +1,46 @@
 {% extends "base.html" %}
 
 {% block left_col %}
-    <h2>Reports for {{ prof_name }}</h2>
+<h2>Reports for {{ prof_name }}</h2>
 {% endblock %}
 
 {% block right_col %}
+<div class="scroll">
+    {% for report in reports %}
+    <div class="report-block">
+        <div class="report">
+            <span class="text">{{ report.message }}</span>
+        </div>
+        <div class="options">
+            <a href="#">delete</a>
+            <a href="{{ url_for('report_bp.modify_report', prof_id=report.provider_id, report_id=report.report_id)}}">
+                modify </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if form %}
+<section class="form">
+    <fieldset>
+        <legend>{{ 'Modify Report' if form_mode == 'modify' else 'Add New Report' }}</legend>
+        <div class="form-container">
+            <form method="POST" action="{% if form_mode == 'modify' %}
+                                            {{ url_for('report_bp.modify_report', prof_id=prof_id, report_id=report.report_id) }}
+                                        {% else %}
+                                            {{ url_for('report_bp.add_report', prof_id=prof_id) }}
+                                        {% endif %}">
+                {{ form.hidden_tag() }}
+                <div class="form-group">
+                    {{form.message(class="form-field", placeholder="write report here... ")}}
+                </div>
+                <div class="form-group">
+                    {{ form.submit(class="button") }}
+                </div>
+            </form>
+        </div>
+    </fieldset>
+</section>
+{% endif %}
 
 {% endblock %}

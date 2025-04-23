@@ -2,7 +2,7 @@ import psycopg2
 import os
 # from .data_classes import 
 from config import Config 
-from app.report.report import Report
+
 
 class Database:
     def __init__(self, autocommit=True):
@@ -73,6 +73,7 @@ class Database:
     def get_prof_reports(self, prof_id):
         '''Returns a list of reports based on the provided prof_id'''
         qry = f'select report_id, provider_id, consumer_id, message, date_report from salon_report where provider_id = %s order by date_report desc'
+        from app.report.report import Report
         with self.__connection.cursor() as curr:
             try:
                 curr.execute(qry, (prof_id,))
@@ -107,6 +108,8 @@ class Database:
                 print(e)
 
     def get_report_by_id(self, report_id):
+        ''' Return a Report object using the report_id '''
+        from app.report.report import Report
         qry = 'select report_id, provider_id, consumer_id, message, date_report from salon_report where report_id = %s'
         with self.__connection.cursor() as curr:
             curr.execute(qry, (report_id,))
@@ -115,6 +118,7 @@ class Database:
 
 
     def update_report(self, report_id, new_message):
+        ''' Update the message field for a report '''
         qry = 'update salon_report set message = %s where report_id = %s'
         with self.__connection.cursor() as curr:
             try:
@@ -122,6 +126,24 @@ class Database:
             except Exception as e:
                 print(e)
 
+    def get_profs_list(self):
+        '''Returns a list of all professionals'''
+        from app.user.user import User
+        qry = '''
+        select user_id, user_name, password, email, 
+        age, speciality, user_type, access_level, 
+        phone_number, address, user_image, active, 
+        pay_rate from salon_user where user_type='professional'
+        '''
+        with self.__connection.cursor() as curr:
+            try:
+                curr.execute(qry)
+                res = curr.fetchall()
+                profs = [User(*r) for r in res]
+                return profs
+            except Exception as e:
+                print(e)
+                return []
 
 import pdb
 db = Database()
