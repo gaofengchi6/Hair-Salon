@@ -10,6 +10,10 @@ from app.appointment.forms import appt_forms, modify_appt
 from app.report.forms import AddReportForm, ModifyReportForm
 #1)need a warm member function to implement. 2) html
 
+@admin_bp.route('/admin', methods=['GET', 'POST'])
+def admin():
+    return render_template('admin.html')
+
 @admin_bp.route('/add_member', methods=['GET', 'POST'])
 def add_member():
     form = AddMemberForm()
