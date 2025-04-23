@@ -171,6 +171,15 @@ class Database:
             except Exception as e:
                 print(f"Error updating table: {e}")
 
+    def delete_from_table(self, table, cond):
+        qry = f"""
+            delete from {table} where {cond}
+        """
+        with self.get_cursor() as curr:
+            try:
+                curr.execute(qry)
+            except Exception as e:
+                print(f"Error updating table: {e}")
 
 import pdb
 db = Database()

@@ -1,6 +1,6 @@
 '''
 '''
-class appoint():
+class appoint_obj():
     def __init__(self, **details):
         self.appt_id = details.appointment_id
         self.status = details.status
@@ -23,4 +23,11 @@ class appoint():
                 <p>Slot: {self.slot} </p>
                 <p>Status: {self.status} </p>
                 """
-        
+    def __fulldetails__(self):
+        return f"""
+            <p>appt ID: {self.appt_id} </p>
+            {self.__str__()}
+            <p>Venue {self.venue} </p>
+            <p>Service duration {self.service_duration} </p>
+            <p>Price: {self.price} </p>
+            """
