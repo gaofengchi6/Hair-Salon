@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block left_col %}
+    <h1>Error page</h1>
+    <p>this is where errors are sent</p>
+{% endblock %}
+
+{% block right_col %}
+    <p id="output">{{message | safe}}</p>
+    
+    <p><a href="/">back home</a></p>
+    
+
+{% endblock %}
