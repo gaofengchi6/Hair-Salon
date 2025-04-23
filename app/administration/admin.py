@@ -32,3 +32,14 @@ class Admin:
         except Exception as e:
             print("Error deleting report:", e)
             return False
+
+    @staticmethod
+    def get_all_members():
+        try:
+            with db.get_cursor() as cursor:
+                cursor.execute("SELECT * FROM salon_user")
+                members = cursor.fetchall()
+                return members
+        except Exception as e:
+            print("Error fetching members:", e)
+            return []
