@@ -1,29 +1,59 @@
-from flask import render_template, redirect, url_for, flash
+from flask import render_template, redirect, url_for, flash, request, session
 from flask_login import login_user, logout_user, login_required, current_user
 from models.database import db
+from app.user import User
 from . import report_bp
 from .forms import AddReportForm, ModifyReportForm 
 
 
 @report_bp.route('/reports/<int:prof_id>')
-def view_reports(prof_id):
+def add_report(prof_id):
     '''
     Displays all reports for a given professional
+    and allow to add new reports if client has/had a appointment
+    with professional. finally, allow professional to add report too (reply).
     '''
 
+    #  fetch reports of professional
     reports = db.get_prof_reports(prof_id)
-    # find a way to fetch username of prof using reports list
-    prof_name = reports[0]
 
-    return render_template('reports.html', prof_name = prof_name, reports=reports)
+    # fetch prof's name
+    prof_obj = User.get_by_id(prof_id)
+    prof_name = prof_obj.user_name if prof_obj else 'not found (shouldnt happen!)'
+
+    # check if logged in
+    user_id = session.get('user_id')
+    user = User.get_by_id(user_id) if user_id else None
+
+
+    form = None # if the form is None, dont display it in the HTML reports page
+
+    if user:
+        if user.user_type == 'professional' and user.id == prof_id:
+            # if professional visits reports page, they can "reply" to reports
+            form = AddReportForm()
+        
+        elif db.has_appointment(user.id, prof_id):
+            # if client has appt with prof, they can add a report
+            form = AddReportForm()
+
+        if form and form.validate_on_submit():
+            db.add_report(prof_id, user_id, form.report_message.data)
+            flash('report succesfully created', 'success')
+            return redirect(url_for('report_bp.add_report', prof_id=prof_id))
+
+
+    return render_template('reports.html', reports = reports, prof_name = prof_name, form = form, prof_id = prof_id, user=user)
 
     
-@report_bp.route('/reports/<int:prof_id>/add', methods=['GET', 'POST'])
-def add_report(prof_id):
+@report_bp.route('/reports/<int:prof_id>/modify/<int:report_id>', methods=['GET', 'POST'])
+def modify_report(prof_id):
     '''
     Displays all reports for a given professional and
     allow user to create a new report if they have/had appointment with professional
     '''
     reports = db.get_prof_reports(prof_id)
-    prof_name = reports[0]
+    # how to fetch prof name???
+    prof_name = get_prof_name(prof_id)
+
 

@@ -70,27 +70,58 @@ class Database:
             print('Invalid Path')
  
 
-def get_prof_reports(self, prof_id):
-    '''Returns a list of reports based on the provided prof_id'''
-    qry = f'select * from salon_report where provider_id = {prof_id}'
-    with self.__connection.cursor() as curr:
-        try:
-            curr.execute(qry)
-            res = curr.fetchall()
-            reports = [Report(*r) for r in res]
-            return reports
-        except Exception as e:
-            print(e)
+    def get_prof_reports(self, prof_id):
+        '''Returns a list of reports based on the provided prof_id'''
+        qry = f'select report_id, provider_id, consumer_id, message, date_report from salon_report where provider_id = %s order by date_report desc'
+        with self.__connection.cursor() as curr:
+            try:
+                curr.execute(qry, (prof_id,))
+                res = curr.fetchall()
+                reports = [Report(*r) for r in res]
+                return reports
+            except Exception as e:
+                print(e)
+                return []
 
-def has_appointment(self, client_id, prof_id):
-    '''Check if client has appointment with professional'''
-    qry = f'select 1 from salon_appointment where consumer_id = {client_id} and provider_id = {prof_id}'
-    with self.__connection.cursor() as curr:
-        try:
-            curr.execute(qry)
-            return curr.fetchone() is not None
-        except Exception as e:
-            print(e)
+    def has_appointment(self, client_id, prof_id):
+        '''Check if client has appointment with professional'''
+        qry = f'select 1 from salon_appointment where consumer_id = {client_id} and provider_id = {prof_id}'
+        with self.__connection.cursor() as curr:
+            try:
+                curr.execute(qry)
+                return curr.fetchone() is not None
+            except Exception as e:
+                print(e)
+                return []
+    
+    def add_report(self, prof_id, client_id, message):
+        '''Add a new report into the database'''
+        qry = '''
+            insert into salon_report (provider_id, consumer_id, message, date_report)
+            values (%s, %s, %s, current_date)
+        '''
+        with self.__connection.cursor() as curr:
+            try:
+                curr.execute(qry, (prof_id, client_id, message))
+            except Exception as e:
+                print(e)
+
+    def get_report_by_id(self, report_id):
+        qry = 'select report_id, provider_id, consumer_id, message, date_report from salon_report WHERE report_id = %s'
+        with self.__connection.cursor() as curr:
+            curr.execute(qry, (report_id,))
+            row = curr.fetchone()
+            return Report(*row) if row else None
+
+
+    def update_report(self, report_id, new_message):
+        qry = 'update salon_report set message = %s where report_id = %s'
+        with self.__connection.cursor() as curr:
+            try:
+                curr.execute(qry, (new_message, report_id))
+            except Exception as e:
+                print(e)
+
 
 import pdb
 db = Database()
