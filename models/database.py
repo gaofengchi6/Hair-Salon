@@ -107,7 +107,7 @@ class Database:
                 print(e)
 
     def get_report_by_id(self, report_id):
-        qry = 'select report_id, provider_id, consumer_id, message, date_report from salon_report WHERE report_id = %s'
+        qry = 'select report_id, provider_id, consumer_id, message, date_report from salon_report where report_id = %s'
         with self.__connection.cursor() as curr:
             curr.execute(qry, (report_id,))
             row = curr.fetchone()

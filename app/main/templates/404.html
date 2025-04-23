@@ -5,9 +5,8 @@
 {% endblock %}
 
 {% block right_col %}
-    <p id="output">{{message | safe}}</p>
-    
-    <p><a href="/">back home</a></p>
-    
+    <p id="output">{{ message | default("Page Not Found") | safe }}</p>
+
+    <p><a href="{{ url_for('main_bp.home') }}">← Back to Home</a></p>
 
 {% endblock %}

@@ -47,13 +47,42 @@ def add_report(prof_id):
 
     
 @report_bp.route('/reports/<int:prof_id>/modify/<int:report_id>', methods=['GET', 'POST'])
-def modify_report(prof_id):
+def modify_report(prof_id, report_id):
     '''
     Displays all reports for a given professional and
     allow user to create a new report if they have/had appointment with professional
     '''
     reports = db.get_prof_reports(prof_id)
-    # how to fetch prof name???
-    prof_name = get_prof_name(prof_id)
+   
+    # fetch prof's name
+    prof_obj = User.get_by_id(prof_id)
+    prof_name = prof_obj.user_name if prof_obj else 'not found (shouldnt happen!)'
+
+    user_id = session.get('user_id')
+    if not user_id:
+        flash('Log in to modify report...', 'warning')
+        return redirect(url_for('report_bp.add_report', prof_id=prof_id))
+
+    user = User.get_by_id(user_id)
+
+    # fetch the report user wants to modify
+    report = db.get_report_by_id(report_id)
+
+    # validate user owns the report
+    if report.consumer_id != user.id:
+        flash('Cannot modify this report...', 'danger')
+        return redirect(url_for('report_bp.add_report', prof_id=prof_id))
+    
+    form = ModifyReportForm()
+
+    if form.validate_on_submit():
+        db.update_report(report_id, form.report_message.data)
+        flash('Report updated successfully.', 'success')
+        return redirect(url_for('report_bp.view_reports', prof_id=prof_id))
+
+    # fill message field with current message for report
+    form.report_message.data = report.message
+
+    return render_template('reports.html', reports = reports, prof_name = prof_name, form = form, prof_id = prof_id, user=user)
 
 
