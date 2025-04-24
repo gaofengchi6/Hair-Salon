@@ -115,20 +115,19 @@ CREATE TABLE salon_report (
     consumer_id INTEGER,
     report_message VARCHAR(255),
     date_report DATE DEFAULT CURRENT_DATE,
-    FOREIGN KEY (appointment_id) REFERENCES salon_appointment(appointment_id),
     FOREIGN KEY (consumer_id) REFERENCES salon_user(user_id),
     FOREIGN KEY (provider_id) REFERENCES salon_user(user_id)
 );
 
    
-INSERT INTO SALON_REPORT (provider_id ,consumer_id ,report_message, date_report) VALUES  
-  (9, 3, 'was a good hour', '2025-04-22' );
-INSERT INTO SALON_REPORT (provider_id ,consumer_id ,report_message, date_report) VALUES  
-  (11, 3, 'nice work thanks', '2025-04-21' );
-INSERT INTO SALON_REPORT (provider_id ,consumer_id ,report_message, date_report) VALUES  
-  (10, 4, 'would recommend', '2025-04-20' );
-INSERT INTO SALON_REPORT (provider_id ,consumer_id ,report_message, date_report) VALUES  
-  (12, 7, 'doesnt know how to cut thick hair clearly', '2025-04-19' );
+INSERT INTO SALON_REPORT (provider_id ,consumer_id ,report_message) VALUES  
+  (9, 3, 'was a good hour');
+INSERT INTO SALON_REPORT (provider_id ,consumer_id ,report_message) VALUES  
+  (11, 3, 'nice work thanks');
+INSERT INTO SALON_REPORT (provider_id ,consumer_id ,report_message) VALUES  
+  (10, 4, 'would recommend');
+INSERT INTO SALON_REPORT (provider_id ,consumer_id ,report_message) VALUES  
+  (12, 7, 'doesnt know how to cut thick hair clearly');
 COMMIT;
 --------------SALON_SERVICE___________________
 --CREATE TABLE SALON_SERVICE

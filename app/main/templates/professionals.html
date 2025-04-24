@@ -11,12 +11,12 @@
     <div class="prof-block">
         <div class="info">
             <img src="{{ p.user_image }}" alt="profile picture of professional">
-            <p>{{ p.id }}</p>
+            <p>ID: {{ p.id }}</p>
         </div>
         <div class="speciality">
-            <p>{{ p.username }}</p>
+            <h3>{{ p.user_name }}</h3>
             <p>{{ p.speciality }}</p>
-            <a href="{{ url_for('report_bp.add_report', prof_id=p.id)}}">view reports</a>
+            <a href="{{ url_for('report_bp.add_report', prof_id=p.id)}}" class="button-link">view reports</a>
         </div>
     </div>
     {% endfor %}

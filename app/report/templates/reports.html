@@ -8,6 +8,7 @@
 <div class="scroll">
     {% for report in reports %}
     <div class="report-block">
+        <p>{{ report.consumer_id }}</p>
         <div class="report">
             <span class="text">{{ report.message }}</span>
         </div>
