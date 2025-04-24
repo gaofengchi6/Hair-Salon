@@ -11,15 +11,18 @@ class Database:
         
     def __connect(self):
         try:
-            return psycopg2.connect(
+            print("Trying to connect to:", Config.DB_NAME, Config.DB_USER, Config.DB_HOST)
+            conn = psycopg2.connect(
                 dbname=Config.DB_NAME,
                 user=Config.DB_USER,
                 password=Config.DB_PASSWORD,
                 host=Config.DB_HOST,
                 port=Config.DB_PORT
             )
+            print("✅ Connected successfully")
+            return conn
         except Exception as e:
-            print("Database connection error:", e)
+            print("❌ Database connection error:", e)
             return None
 
     def __reconnect(self):
@@ -65,14 +68,14 @@ class Database:
         if os.path.exists(sql_filename):
             self.__connect()
             self.__run_file(sql_filename)
-            self.close()
+            # self.close()
         else:
             print('Invalid Path')
  
 
     def get_prof_reports(self, prof_id):
         '''Returns a list of reports based on the provided prof_id'''
-        qry = f'select report_id, provider_id, consumer_id, message, date_report from salon_report where provider_id = %s order by date_report desc'
+        qry = f'select report_id, provider_id, consumer_id, report_message, date_report from salon_report where provider_id = %s order by date_report desc'
         from app.report.report import Report
         with self.__connection.cursor() as curr:
             try:
@@ -98,7 +101,7 @@ class Database:
     def add_report(self, prof_id, client_id, message):
         '''Add a new report into the database'''
         qry = '''
-            insert into salon_report (provider_id, consumer_id, message, date_report)
+            insert into salon_report (provider_id, consumer_id, report_message, date_report)
             values (%s, %s, %s, current_date)
         '''
         with self.__connection.cursor() as curr:
@@ -110,7 +113,7 @@ class Database:
     def get_report_by_id(self, report_id):
         ''' Return a Report object using the report_id '''
         from app.report.report import Report
-        qry = 'select report_id, provider_id, consumer_id, message, date_report from salon_report where report_id = %s'
+        qry = 'select report_id, provider_id, consumer_id, report_message, date_report from salon_report where report_id = %s'
         with self.__connection.cursor() as curr:
             curr.execute(qry, (report_id,))
             row = curr.fetchone()
@@ -119,7 +122,7 @@ class Database:
 
     def update_report(self, report_id, new_message):
         ''' Update the message field for a report '''
-        qry = 'update salon_report set message = %s where report_id = %s'
+        qry = 'update salon_report set report_message = %s where report_id = %s'
         with self.__connection.cursor() as curr:
             try:
                 curr.execute(qry, (new_message, report_id))

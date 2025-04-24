@@ -1,10 +1,14 @@
 from flask import Flask 
 from config import Config
+
+from models.database import db
 from flask_login import LoginManager
 def create_app():
     app = Flask(__name__)
     
     app.config.from_object(Config)
+    
+    db.run_sql_script('models/database.sql')
     from app.main.routes import main_bp
     # from app.administration.routes import admin_bp
     # from app.api.routes import api_bp
@@ -34,6 +38,7 @@ def create_app():
     @login_manager.user_loader
     def load_user(user_id):
         return User.get_by_id(user_id)
+    
     
     
 

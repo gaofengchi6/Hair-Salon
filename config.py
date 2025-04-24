@@ -1,9 +1,9 @@
 import secrets 
 import os
 class Config:     
-    DB_NAME = "projectdb"
-    DB_USER = "2233597"
-    DB_PASSWORD = "randompwd"
+    DB_NAME = "projectdb_2231817"
+    DB_USER = "2231817"
+    DB_PASSWORD = "serverprog1"
     DB_HOST = "cspostgres.dawsoncollege.qc.ca"
     DB_PORT = "5432"
 
