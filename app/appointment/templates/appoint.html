@@ -1,17 +1,14 @@
-{% extends base.html %}
+{% extends "base.html" %}
 
-{% block title %}
-<title>Appointments</title>
-{% endblock %}
+{% block title %}Appointments{% endblock %}
 
 {% block left_col %}
     <section id="manage_appt">
         <!-- changes to either create appointment or modify appoinment -->
-        <h2>{{user_action}}</h2>
-        <form action="{{url_for('appt.appoint_home')}}" method="POST">
+        <form action="{{url_for('appoint_bp.appoint_home')}}" method="POST">
             {{ appt_form.hidden_tag() }}
-            <fieldset id="top_right_form">
-                <legend>**New Appointment</legend>
+            <fieldset id="top_left_form">
+                <legend>**{{user_action}}</legend>
                 <section class="appt_form_row">
                     {{ appt_form.status.label }}
                     {% if appt_form.status.errors %}
@@ -136,17 +133,14 @@
                     {{appt_form.submit(class="form_button")}}
                 </section>
             </fieldset>
-
-            {{modify_section}}
-            <fieldset id="bottom_left_form" >
+        </form>
+            <section id="bottom_left_form" >
                 <section id="appt_details" display="none">
                     <h2>APPOINTMENT DETAILS</h2>
-                    <!-- redirect? -->
-                    <!-- {% for appt in appointments %} -->
-                        <section class="appt_details">
-                            {{appt.appt_obj | safe}}
-                        </section>
-                    <!-- {% endfor %} -->
+                    <section class="appt_details">
+                        {{appt_obj | safe}}
+                    </section>
+                    
                 </section>
 
                 <section id="default_details_section">
@@ -154,28 +148,26 @@
                     <p>click an appointment to see more info about that appointment</p>
                 </section>
                 
-            </fieldset>
-            
-        </form>
+            </section>
     </section>
 {% endblock %}
 
 {% block right_col %}
-    <h2>LIST ALL APPOINTMENTS : {{nber_appt}}</h2>
+    <h2>LIST ALL APPOINTMENTS : {{nber_appt[0]}}</h2>
     <!-- should create appt_sort form -->
     {{appt_form.filter(placeholder="FILTER BY", class="appt_form_row")}}
     {% for appt in appointments %}
         <section class="appt_preview">
-            <p>Appointment ID: {{appt.appt_id}}</p>
-            <p>Customer: {{appt.customer}}</p>
-            <p>Professional: {{appt.professional}}</p>
-            <p>Date: {{appt.date}}</p>
-            <p>Slot: {{appt.slot}}</p>
-            <p>Status: {{appt.status}}</p>
+            <p>Appointment ID: {{appt[0]}}</p>
+            <p>Customer: {{appt[8]}}</p>
+            <p>Professional: {{appt[9]}}</p>
+            <p>Date: {{appt[3]}}</p>
+            <p>Slot: {{appt[4]}}</p>
+            <p>Status: {{appt[1]}}</p>
 
-            <p><a href="{{url_for('appoint_bp.show_appt_details', appt_id=appt.appt_id)}}">show details</a></p>
-            <p><a href="{{url_for('appoint_bp.modify_appt', appt_id=appt.appt_id)}}">MODIFY</a></p>
-            <P><a href="{{url_for('appoint_bp.delete_appt', appt_id=appt.appt_id)}}">DELETE</a></P>
+            <p><a href="{{url_for('appoint_bp.show_appt_details', appt_id=appt[0])}}">show details</a></p>
+            <p><a href="{{url_for('appoint_bp.modify_appoint', appt_id=appt[0])}}">MODIFY</a></p>
+            <P><a href="{{url_for('appoint_bp.delete_appt', appt_id=appt[0])}}">DELETE</a></P>
         </section>
     {% endfor %}
 {% endblock %}

@@ -181,6 +181,15 @@ class Database:
             except Exception as e:
                 print(f"Error updating table: {e}")
 
+
+    def get_salon_employees(self):
+        qry=f"select user_name from salon_user where user_type = 'professional'"
+        with self.get_cursor() as curr:
+            try:
+                curr.execute(qry)
+            except Exception as e:
+                print(f"Error updating table: {e}")
+
 import pdb
 db = Database()
 if __name__ == '__main__':

@@ -1,9 +1,11 @@
 from flask import Flask 
 from config import Config
 from flask_login import LoginManager
+# from models.database import Database
 def create_app():
     app = Flask(__name__)
-    
+    # db = Database()
+    # db.run_sql_script("models/database.sql")
     app.config.from_object(Config)
     from app.main.routes import main_bp
     # from app.administration.routes import admin_bp
