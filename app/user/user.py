@@ -1,6 +1,7 @@
 import bcrypt
 from flask_login import UserMixin
 from models.database import db
+from .invite import InviteCode
 
 class User(UserMixin):
     def __init__(self, user_id, user_name, password_hash, email, age, speciality,
@@ -25,25 +26,33 @@ class User(UserMixin):
     
     @staticmethod
     def create_user(user_name, password, email, age=18, speciality="Hair-dresser",
-                    user_type="client", access_level=1, phone_number="CSIT",
-                    address="CS", user_image="default-user.png", pay_rate=15.75):
+                    user_type="client", access_level=1, invite_code=None,
+                    phone_number="CSIT", address="CS", user_image="default-user.png",
+                    active=True, pay_rate=15.75):
+        if user_type == 'professional':
+            if not invite_code or not InviteCode.verify_code(invite_code):
+                user_type = 'client' 
+            else:
+                InviteCode.use_code(invite_code)  # use the code
+
+        elif user_type == 'admin': # prevent creating admin users 
+            user_type = 'client'
+
         hashed = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
 
         query = """
             INSERT INTO salon_user 
-            (user_name, password, email, age, speciality, user_type, access_level, phone_number, address, user_image, pay_rate)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-            RETURNING user_id
+            (user_name, password, email, age, speciality, user_type, access_level, phone_number, 
+            address, user_image, active, pay_rate)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING user_id
         """
         try:
             with db.get_cursor() as cursor:
-                cursor.execute(query, (
-                    user_name, hashed, email, age, speciality, user_type,
-                    access_level, phone_number, address, user_image, pay_rate
-                ))
+                cursor.execute(query, (user_name, hashed, email, age, speciality, user_type, access_level,
+                                       phone_number, address, user_image, active, pay_rate))
                 user_id = cursor.fetchone()[0]
-                return User(user_id, user_name, hashed, email, age, speciality, user_type,
-                            access_level, phone_number, address, user_image, True, pay_rate)
+                return User(user_id, user_name, hashed, email, age, speciality, user_type, access_level,
+                            phone_number, address, user_image, active, pay_rate)
         except Exception as e:
             print("Error creating user:", e)
             return None

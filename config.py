@@ -8,3 +8,6 @@ class Config:
     DB_PORT = "5432"
 
     SECRET_KEY=os.environ.get("SECRET_KEY", secrets.token_hex(24))
+    UPLOAD_FOLDER = 'static/profile_images'
+    ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}
+    MAX_CONTENT_LENGTH = 16 * 1024 * 1024

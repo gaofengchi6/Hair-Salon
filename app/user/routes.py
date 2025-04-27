@@ -1,27 +1,46 @@
-from flask import render_template, redirect, url_for, flash, request
+from flask import render_template, redirect, url_for, flash, request, current_app
 from flask_login import login_user, logout_user, login_required, current_user
 from . import user_bp
-from .forms import RegistrationForm, LoginForm, ProfileUpdateForm
+from .forms import RegistrationForm, LoginForm, ProfileUpdateForm, CreateInviteForm
 from .user import User  
 from models.database import db
+import secrets
+import os
+from werkzeug.utils import secure_filename
 
+
+
+def allowed_file(filename):
+    return '.' in filename and \
+           filename.rsplit('.', 1)[1].lower() in current_app.config['ALLOWED_EXTENSIONS']
 # Registration
+
 @user_bp.route('/register', methods=['GET', 'POST'])
 def register():
     form = RegistrationForm()
     if form.validate_on_submit():
+        invite_code = form.invite_code.data if form.user_type.data == 'professional' else None
+
         user = User.create_user(
             user_name=form.user_name.data,
             password=form.password.data,
             email=form.email.data,
-            user_type=form.user_type.data
+            user_type=form.user_type.data,
+            invite_code=invite_code
         )
+
         if user:
             flash("Registration successful! Please log in.", "success")
             return redirect(url_for('user_bp.login'))
         else:
-            flash("Username or email already exists.", "danger")
+            flash("Registration failed. User name or email might already exist. Or invite code invalid.", "danger")
+
     return render_template('register.html', form=form)
+
+
+
+
+
 # Login
 @user_bp.route('/login', methods=['GET', 'POST'])
 def login():
@@ -55,17 +74,62 @@ def profile():
         form.email.data = current_user.email
         form.phone_number.data = current_user.phone_number
         form.address.data = current_user.address
+        form.user_image.data = current_user.user_image or 'default-user.png'
     elif form.validate_on_submit():
         try:
+            if form.user_image.data:
+                file = form.user_image.data
+                if allowed_file(file.filename):
+                    user_image_filename = secure_filename(file.filename)
+
+                    upload_folder = os.path.join(current_app.root_path, 'static', 'profile_images')
+                    if not os.path.exists(upload_folder):
+                        os.makedirs(upload_folder)
+
+                    image_path = os.path.join(upload_folder, user_image_filename)
+                    file.save(image_path)
+
+                    current_user.user_image = user_image_filename
+                else:
+                    flash("Invalid file type. Please upload an image.", "danger")
+                    return redirect(url_for('user_bp.profile'))  
+
             with db.get_cursor() as cursor:
                 cursor.execute("""
                     UPDATE salon_user
-                    SET email = %s, phone_number = %s, address = %s
+                    SET email = %s, phone_number = %s, address = %s, user_image = %s
                     WHERE user_id = %s
-                """, (form.email.data, form.phone_number.data, form.address.data, current_user.id))
+                """, (form.email.data, form.phone_number.data, form.address.data, current_user.user_image, current_user.id))
                 db.db_conn().commit()
-                flash("Profile updated successfully", "success")
+
+            flash("Profile updated successfully", "success")
         except Exception as e:
             print("Profile update error:", e)
             flash("An error occurred updating your profile.", "danger")
     return render_template('profile.html', form=form)
+
+
+@user_bp.route('/create_invite', methods=['GET', 'POST'])
+@login_required
+def create_invite():
+    if current_user.user_type != 'admin':
+        flash("Access denied.", "danger")
+        return redirect(url_for('main_bp.home'))
+    
+    form = CreateInviteForm()
+    if form.validate_on_submit():
+        code = secrets.token_hex(4).upper()
+        try:
+            with db.get_cursor() as cursor:
+                cursor.execute("""
+                    INSERT INTO invite_code (code, user_type, max_uses, active)
+                    VALUES (%s, %s, %s, TRUE)
+                """, (code, form.user_type.data, form.max_uses.data))
+                db.db_conn().commit()
+            flash(f"Invite code {code} created for {form.user_type.data}!", "success")
+        except Exception as e:
+            print("Invite creation error:", e)
+            flash("Failed to create invite code.", "danger")
+        return redirect(url_for('user_bp.create_invite'))
+    
+    return render_template('create_invite.html', form=form)

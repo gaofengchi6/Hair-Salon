@@ -10,6 +10,7 @@
             <div class ="nav-message">
                 <nav>
                     <a href="{{ url_for('main_bp.home') }}">Home</a>
+                    <a href="{{ url_for('user_bp.create_invite') }}">Invite Code</a>
                     {% if current_user.is_authenticated %}
                         <a href="{{ url_for('user_bp.profile') }}">Profile</a>
                         <a href="{{ url_for('user_bp.logout') }}">Logout</a>

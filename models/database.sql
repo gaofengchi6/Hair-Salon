@@ -22,6 +22,20 @@ CREATE TABLE salon_user (
     CONSTRAINT unique_salon_client UNIQUE (user_name, email)
 );
 
+CREATE TABLE invite_code (
+    code VARCHAR(30) PRIMARY KEY,
+    user_type VARCHAR(15) NOT NULL, -- typically 'professional'
+    max_uses SMALLINT DEFAULT 1, -- how many times the code can be used
+    used_count SMALLINT DEFAULT 0, -- how many times it's been used
+    active BOOLEAN DEFAULT TRUE -- if the code is still valid
+);
+
+-- invite code
+INSERT INTO invite_code (code, user_type, max_uses, active)
+VALUES ('PRO12345', 'professional', 1, TRUE);
+
+
+
  
 -- $2b$12$gqsQ8F1vZRxuRj.k2PM57eL/NA.Y/b6FxJ0SfihztJdlcPw7q2E9G'
 -- >>> gen_pw('12')

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Generate Code{% endblock %}
+
+{% block right_col %}
+<h2>Login</h2>
+<form method="POST">
+    {{ form.hidden_tag() }}
+    {{ form.user_type.label }} {{ form.user_type() }}
+    {{ form.max_uses.label }} {{ form.max_uses() }}
+    {{ form.submit() }}
+</form>
+{% endblock %}

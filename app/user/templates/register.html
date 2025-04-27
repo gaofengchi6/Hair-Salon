@@ -6,11 +6,48 @@
 <h2>Register</h2>
 <form method="POST">
     {{ form.hidden_tag() }}
-    <p>{{ form.user_name.label }}<br>{{ form.user_name }}</p>
-    <p>{{ form.email.label }}<br>{{ form.email }}</p>
-    <p>{{ form.password.label }}<br>{{ form.password }}</p>
-    <p>{{ form.confirm_password.label }}<br>{{ form.confirm_password }}</p>
-    <p>{{ form.user_type.label }}<br>{{ form.user_type }}</p>
-    <p>{{ form.submit }}</p>
+    
+    <div>
+        {{ form.user_name.label }}<br>
+        {{ form.user_name(size=32) }}
+    </div>
+    <div>
+        {{ form.email.label }}<br>
+        {{ form.email(size=32) }}
+    </div>
+    <div>
+        {{ form.password.label }}<br>
+        {{ form.password(size=32) }}
+    </div>
+    <div>
+        {{ form.user_type.label }}<br>
+        {{ form.user_type() }}
+    </div>
+    
+    <div id="invite_code_field" style="display: none;"> <!-- Hidden initially -->
+        {{ form.invite_code.label }}<br>
+        {{ form.invite_code(size=32) }}
+    </div>
+
+    <div>
+        {{ form.submit(class="btn btn-primary") }}
+    </div>
 </form>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const userTypeSelect = document.querySelector('select[name="user_type"]');
+        const inviteCodeField = document.getElementById('invite_code_field');
+    
+        function toggleInviteCode() {
+            if (userTypeSelect.value === 'professional') {
+                inviteCodeField.style.display = 'block';
+            } else {
+                inviteCodeField.style.display = 'none';
+            }
+        }
+    
+        userTypeSelect.addEventListener('change', toggleInviteCode);
+        toggleInviteCode(); 
+    });
+    </script>
 {% endblock %}
