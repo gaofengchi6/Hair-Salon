@@ -111,23 +111,29 @@ INSERT INTO SALON_APPOINTMENT (status ,slot ,venue ,consumer_id  ,provider_id,  
 -- SALON_REPORT TABLE
 CREATE TABLE salon_report (
     report_id SERIAL PRIMARY KEY,
-    provider_id INTEGER,
-    consumer_id INTEGER,
+    appointment_id INT NOT NULL,
+    writer_id INT NOT NULL,
     report_message VARCHAR(255),
     date_report DATE DEFAULT CURRENT_DATE,
-    FOREIGN KEY (consumer_id) REFERENCES salon_user(user_id),
-    FOREIGN KEY (provider_id) REFERENCES salon_user(user_id)
+    FOREIGN KEY (appointment_id) REFERENCES salon_appointment(appointment_id),
+    FOREIGN KEY (writer_id) REFERENCES salon_user(user_id)
 );
 
    
-INSERT INTO SALON_REPORT (provider_id ,consumer_id ,report_message) VALUES  
-  (9, 3, 'was a good hour');
-INSERT INTO SALON_REPORT (provider_id ,consumer_id ,report_message) VALUES  
-  (11, 3, 'nice work thanks');
-INSERT INTO SALON_REPORT (provider_id ,consumer_id ,report_message) VALUES  
-  (10, 4, 'would recommend');
-INSERT INTO SALON_REPORT (provider_id ,consumer_id ,report_message) VALUES  
-  (12, 7, 'doesnt know how to cut thick hair clearly');
+INSERT INTO salon_report (appointment_id, writer_id, report_message) VALUES  
+  (1, 3, 'was a good hour');
+
+INSERT INTO salon_report (appointment_id, writer_id, report_message) VALUES  
+  (2, 4, 'nice work thanks');
+
+INSERT INTO salon_report (appointment_id, writer_id, report_message) VALUES  
+  (3, 7, 'would recommend');
+
+INSERT INTO salon_report (appointment_id, writer_id, report_message) VALUES  
+  (4, 7, 'doesnt know how to cut thick hair clearly');
+  
+INSERT INTO salon_report (appointment_id, writer_id, report_message) VALUES
+  (4, 9, 'Thank you for coming!');
 COMMIT;
 --------------SALON_SERVICE___________________
 --CREATE TABLE SALON_SERVICE

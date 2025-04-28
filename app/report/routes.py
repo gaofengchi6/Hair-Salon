@@ -1,6 +1,6 @@
 from flask import render_template, redirect, url_for, flash, session
 from app.user.user import User, db
-# from models.database import db
+from app.report.report import Report
 from . import report_bp
 from .forms import AddReportForm, ModifyReportForm 
 
@@ -37,9 +37,13 @@ def add_report(prof_id):
             form = AddReportForm()
 
         if form and form.validate_on_submit():
-            db.add_report(prof_id, user_id, form.report_message.data)
-            flash('report succesfully created', 'success')
-            return redirect(url_for('report_bp.add_report', prof_id=prof_id))
+            appointment_id = db.get_appointment_id(user.id, prof_id)
+            if appointment_id:
+                db.add_report(prof_id, user_id, form.report_message.data)
+                flash('report succesfully created', 'success')
+            else:
+                flash('No appointment found to create a report.', 'danger')
+                return redirect(url_for('report_bp.add_report', prof_id=prof_id))
 
 
     return render_template('reports.html', reports = reports, prof_name = prof_name, 
@@ -69,9 +73,14 @@ def modify_report(prof_id, report_id):
     report = db.get_report_by_id(report_id)
 
     # validate user owns the report
-    if report.consumer_id != user.id:
+    if not report:
         flash('Cannot modify this report...', 'danger')
         return redirect(url_for('report_bp.add_report', prof_id=prof_id))
+    
+    appointment = db.get_single_record('salon_appointment', 'appointment_id', report.appointment_id)
+    if not appointment or appointment[1] != user.id:  # appointment[1] is consumer_id
+        flash('Cannot modify this report.', 'danger')
+        return redirect(url_for('report_bp.view_reports', prof_id=prof_id))
     
     form = ModifyReportForm()
 

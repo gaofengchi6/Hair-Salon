@@ -75,7 +75,15 @@ class Database:
 
     def get_prof_reports(self, prof_id):
         '''Returns a list of reports based on the provided prof_id'''
-        qry = f'select report_id, provider_id, consumer_id, report_message, date_report from salon_report where provider_id = %s order by date_report desc'
+        qry = f'''
+                SELECT r.report_id, r.appointment_id, r.report_message, r.date_report, u.user_name, u.user_type
+                FROM salon_report r
+                JOIN salon_appointment a ON r.appointment_id = a.appointment_id
+                JOIN salon_user u ON r.writer_id = u.user_id
+                WHERE a.provider_id = %s
+                ORDER BY r.date_report DESC
+                '''
+                
         from app.report.report import Report
         with self.__connection.cursor() as curr:
             try:
@@ -147,6 +155,26 @@ class Database:
             except Exception as e:
                 print(e)
                 return []
+    
+    def get_single_record(self, table, col_name, cond):
+        '''Returns an object based on the provided condition'''
+        self.cursor = self.get_cursor()
+
+        if isinstance(cond, str):
+            cond = f"'{cond}'"
+        qry = f"""
+            SELECT * FROM {table} WHERE {col_name}={cond}
+            """
+
+        try:
+            self.cursor.execute(qry)
+            #fetching all in the case that the sections have the same class but in diferent classrooms
+            return self.cursor.fetchone()
+        except Exception as e:
+            print(e)
+        if self.cursor:
+            self.cursor.close()
+        self.close()
 
 import pdb
 db = Database()
