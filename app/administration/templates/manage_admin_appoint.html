@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block left_col %}
+<h2>Adminastration Appoint</h2>
+{% endblock %}
+
+{% block right_col %}
+<!-- Add Appointment Button -->
+<h3>Add an Appointment</h3>
+<a href="{{ url_for('admin_bp.add_appointment') }}" class="btn btn-primary">Add Appointment</a>
+
+<!-- Edit Appointment Button -->
+<h3>Edit an Appointment</h3>
+<a href="{{ url_for('admin_bp.edit_appointment', appointment_id=1) }}" class="btn btn-primary">Edit Appointment</a>
+
+<!-- Delete Appointment Button -->
+<h3>Delete an Appointment</h3>
+<a href="{{ url_for('admin_bp.delete_appointment', appointment_id=1) }}" class="btn btn-danger">Delete Appointment</a>
+
+<!-- Add Report Button -->
+<h3>Add a Report</h3>
+<a href="{{ url_for('admin_bp.add_report') }}" class="btn btn-primary">Add Report</a>
+
+<!-- Edit Report Button -->
+<h3>Edit a Report</h3>
+<a href="{{ url_for('admin_bp.edit_report', report_id=1) }}" class="btn btn-primary">Edit Report</a>
+
+<!-- Delete Report Button -->
+<h3>Delete a Report</h3>
+<a href="{{ url_for('admin_bp.delete_report', report_id=1) }}" class="btn btn-danger">Delete Report</a>
+{% endblock %}

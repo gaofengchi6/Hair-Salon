@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block left_col %}
+<h2>Administration User</h2>
+{% endblock %}
+
+{% block right_col %}
+<!-- Add Member Form -->
+<h3>Add a Member</h3>
+<form method="post" action="{{ url_for('admin_bp.add_member') }}">
+    {{ form.hidden_tag() }}
+    {{ form.username.label }}<br>
+    {{ form.username(size=30) }}<br>
+    {{ form.password.label }}<br>
+    {{ form.password(size=30) }}<br>
+    {{ form.email.label }}<br>
+    {{ form.email(size=30) }}<br>
+    {{ form.user_type.label }}<br>
+    {{ form.user_type() }}<br>
+    {{ form.phone.label }}<br>
+    {{ form.phone(size=15) }}<br>
+    {{ form.address.label }}<br>
+    {{ form.address(size=50) }}<br>
+    {{ form.age.label }}<br>
+    {{ form.age(size=3) }}<br>
+    {{ form.speciality.label }}<br>
+    {{ form.speciality(size=50) }}<br>
+    {{ form.access_level.label }}<br>
+    {{ form.access_level(size=3) }}<br>
+    {{ form.pay_rate.label }}<br>
+    {{ form.pay_rate(size=10) }}<br>
+    {{ form.submit(value="Add new member") }}
+</form>
+
+<!-- Edit Member Form -->
+<h3>Edit a Member</h3>
+<form method="post" action="{{ url_for('admin_bp.edit_member') }}">
+    <label for="member">Choose a member:</label>
+    <select name="member" id="member" required>
+        <option value="" disabled selected>Select a member</option>
+        {% for member in members %}
+            <option value="{{ member.user_name }}">{{ member.user_name }}</option>
+        {% endfor %}
+    </select>
+    <br>
+    <button type="submit" class="btn btn-primary">Edit Member</button>
+</form>
+
+<!-- Delete Member Form -->
+<h3>Delete a Member</h3>
+<form method="post" action="{{ url_for('admin_bp.delete_member') }}">
+    <label for="member">Choose a member:</label>
+    <select name="member" id="member" required>
+        <option value="" disabled selected>Select a member</option>
+        {% for member in members %}
+            <option value="{{ member.user_name }}">{{ member.user_name }}</option>
+        {% endfor %}
+    </select>
+    <br>
+    <button type="submit" class="btn btn-danger">Delete Member</button>
+</form>
+{% endblock %}

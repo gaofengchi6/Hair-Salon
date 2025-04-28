@@ -62,20 +62,6 @@ class User(UserMixin):
             return User(*row) if row else None
 
 
-    @staticmethod
-    def get_by_id(user_id):
-        query = """
-            SELECT user_id, user_name, password, email, age, speciality, user_type, access_level,
-                   phone_number, address, user_image, active, pay_rate
-            FROM salon_user
-            WHERE user_id = %s
-        """
-        with db.get_cursor() as cursor:
-            cursor.execute(query, (user_id,))
-            row = cursor.fetchone()
-            return User(*row) if row else None
-
-    @staticmethod
     def update_user(user_id, user_name, password, email, age, speciality,
                     user_type, access_level, phone_number, address, user_image, pay_rate, active=True):
         hashed = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
@@ -98,3 +84,16 @@ class User(UserMixin):
         except Exception as e:
             print("Error updating user:", e)
             return False
+
+    def get_by_username(username):
+        try:
+            with db.get_cursor() as cursor:
+                cursor.execute("SELECT * FROM salon_user WHERE user_name = %s", (username,))
+                result = cursor.fetchone()
+                if result:
+                    columns = [col[0] for col in cursor.description]
+                    return dict(zip(columns, result))
+                return None
+        except Exception as e:
+            print(f"Error fetching user by username: {e}")
+            return None

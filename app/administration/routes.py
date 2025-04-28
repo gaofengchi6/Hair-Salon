@@ -1,84 +1,174 @@
-from flask import Blueprint, render_template, redirect, url_for, flash
+from flask import Blueprint, render_template, redirect, url_for, flash, request
 from models.database import db
 from . import admin_bp
 from app.user.user import User
-from app.appointment.appointment import Appointment
-from app.report.report import Report
 from app.administration.admin import Admin
 from .forms import EditMemberForm, AddMemberForm
+"""
+from app.appointment.appointment import Appointment
 from app.appointment.forms import appt_forms, modify_appt
+from app.report.report import Report
 from app.report.forms import AddReportForm, ModifyReportForm
-#1)need a warm member function to implement. 2) html
-
+"""
 @admin_bp.route('/admin', methods=['GET', 'POST'])
 def admin():
-    return render_template('admin.html')
+    user_id = Admin.get_id() 
+    user_info = Admin.get_user_info(user_id) 
+    if not user_info:
+        flash('User not found.', 'danger')
+        return redirect(url_for('user_bp.login'))
 
-@admin_bp.route('/add_member', methods=['GET', 'POST'])
-def add_member():
-    form = AddMemberForm()
-    if form.validate_on_submit():
-        user = User.create_user(
-            user_name=form.username.data,
-            password=form.password.data,
-            email=form.email.data,
-            user_type=form.user_type.data,
-            phone_number=form.phone.data,
-            address=form.address.data,
-            age=form.age.data
-        )
-        if user:
-            flash('Member added successfully!', 'success')
+    user_type = user_info['user_type']
+    access_level = user_info['access_level']
+
+    if user_type == 'admin':
+        if access_level == 2:
+            return redirect(url_for('admin_bp.manage_admin_user'))
+        elif access_level == 3:
+            return redirect(url_for('admin_bp.manage_admin_appoint'))
+        elif access_level == 4:
+            return redirect(url_for('admin_bp.manage_admin_super'))
         else:
-            flash('Failed to add member.', 'danger')
+            flash('Unknown admin access level.', 'danger')
+            return redirect(url_for('user_bp.login'))
+    elif user_type in ['client', 'professional']:
         return redirect(url_for('admin_bp.members'))
-    return render_template('admin.html', form=form)
-
-@admin_bp.route('/edit_member/<int:member_id>', methods=['GET', 'POST'])
-def edit_member(member_id):
-    form = EditMemberForm()
-    user = User.get_by_id(member_id)
-    if not user:
-        flash('Member not found!', 'danger')
-        return redirect(url_for('admin_bp.members'))
-    if form.validate_on_submit():
-        success = User.update_user(
-            user_id=member_id,
-            user_name=form.username.data,
-            password=user.password_hash, 
-            email=form.email.data,
-            user_type=form.user_type.data,
-            phone_number=form.phone.data,
-            address=form.address.data,
-            age=form.age.data,
-            speciality=user.speciality,
-            access_level=user.access_level,
-            user_image=user.user_image,
-            pay_rate=user.pay_rate,
-            active=user.active
-        )
-        if success:
-            flash('Member updated successfully!', 'success')
-        else:
-            flash('Failed to update member.', 'danger')
-        return redirect(url_for('admin_bp.members'))
-    return render_template('admin.html', form=form)
-
-@admin_bp.route('/delete_member/<int:member_id>', methods=['POST'])
-def delete_member(member_id):
-    admin = Admin(member_id)
-    if admin.delete_member(member_id):
-        flash('Member deleted successfully!', 'success')
     else:
-        flash('Failed to delete member.', 'danger')
-        return redirect(url_for('admin_bp.members'))
-    return render_template('admin.html')
+        flash('Unknown user type.', 'danger')
+        return redirect(url_for('user_bp.login'))
 
 @admin_bp.route('/members', methods=['GET'])
 def members():
     members = Admin.get_all_members()
     return render_template('members.html', members=members)
 
+@admin_bp.route('/admin_user', methods=['GET', 'POST'])
+def manage_admin_user():
+    add_member_form = AddMemberForm()
+    edit_member_form = EditMemberForm()
+    members = Admin.get_all_members()
+    return render_template(
+        'manage_admin_user.html',
+        form=add_member_form,
+        edit_form=edit_member_form,
+        members=members
+    )
+
+@admin_bp.route('/admin_appoint', methods=['GET', 'POST'])
+def manage_admin_appoint():
+
+    return render_template('manage_admin_appoint.html')
+
+@admin_bp.route('/admin_super', methods=['GET', 'POST'])
+def manage_admin_super():
+
+    return render_template('manage_admin_super.html')
+
+@admin_bp.route('/add_member', methods=['GET', 'POST'])
+def add_member():
+    form = AddMemberForm()
+    if form.validate_on_submit():
+        username = form.username.data
+        password = form.password.data
+        email = form.email.data
+        user_type = form.user_type.data
+        phone = form.phone.data
+        address = form.address.data
+        age = form.age.data
+        speciality = form.speciality.data
+        access_level = form.access_level.data
+        pay_rate = form.pay_rate.data
+
+        success = Admin.create_member(
+            user_name=username,
+            password=password,
+            email=email,
+            user_type=user_type,
+            phone_number=phone,
+            address=address,
+            age=age,
+            speciality=speciality,
+            access_level=access_level,
+            pay_rate=pay_rate
+        )
+        
+        if success:
+            flash(f"Just added a new member {username}!", "success")
+            return redirect(url_for('admin_bp.members'))
+        else:
+            flash("Error adding member", "error")
+            return "Error adding member", 500
+    else:
+        flash("Some data needs to be validated!", "error")
+
+    members = Admin.get_all_members()
+    return render_template('members.html', members=members, form=form)
+
+
+@admin_bp.route('/edit_member', methods=['GET', 'POST'])
+def edit_member():
+    member_user_name = request.form.get('member')
+    if not member_user_name:
+        flash('No member selected or invalid member username!', 'danger')
+        return redirect(url_for('admin_bp.manage_admin_user'))
+
+    user = User.get_by_username(member_user_name) 
+    if not user:
+        flash('Member not found!', 'danger')
+        return redirect(url_for('admin_bp.manage_admin_user'))
+
+    form = EditMemberForm()
+
+    if request.method == 'POST' and form.validate_on_submit():
+        # Now update the user in the database
+        success = Admin.update_member(
+            member_id=user['user_id'],
+            user_name=form.username.data,
+            email=form.email.data,
+            user_type=form.user_type.data,
+            phone_number=form.phone.data,
+            address=form.address.data,
+            age=form.age.data,
+            speciality=form.speciality.data,
+            access_level=form.access_level.data,
+            pay_rate=form.pay_rate.data
+        )
+
+        if success:
+            flash('Member updated successfully!', 'success')
+            return redirect(url_for('admin_bp.manage_admin_user'))
+        else:
+            flash('Failed to update member.', 'danger')
+            return redirect(url_for('admin_bp.manage_admin_user'))
+
+    # Pre-fill form fields when displaying the form
+    form.username.data = user['user_name']
+    form.email.data = user['email']
+    form.user_type.data = user['user_type']
+    form.phone.data = user['phone_number']
+    form.address.data = user['address']
+    form.age.data = user['age']
+    form.speciality.data = user['speciality']
+    form.access_level.data = user['access_level']
+    form.pay_rate.data = user['pay_rate']
+
+    return render_template('edit_member.html', form=form, member_user_name=member_user_name)
+
+
+@admin_bp.route('/delete_member', methods=['POST'])
+def delete_member():
+    member_user_name = request.form.get('member')
+    if not member_user_name:
+        flash('No member selected or invalid member username!', 'danger')
+        return redirect(url_for('admin_bp.manage_admin_user'))
+
+    admin = Admin(member_user_name)
+    if admin.delete_member(member_user_name):
+        flash('Member deleted successfully!', 'success')
+    else:
+        flash('Failed to delete member.', 'danger')
+    return redirect(url_for('admin_bp.manage_admin_user'))
+"""
 @admin_bp.route('/add_appointment', methods=['GET', 'POST'])
 def add_appointment():
     return redirect(url_for('appoint_bp.appoint'))
@@ -112,3 +202,5 @@ def delete_report(report_id):
     else:
         flash('Failed to delete report.', 'danger')
     return redirect(url_for('report_bp.reports'))
+"""
+
