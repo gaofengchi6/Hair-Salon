@@ -76,10 +76,9 @@ class Database:
     def get_prof_reports(self, prof_id):
         '''Returns a list of reports based on the provided prof_id'''
         qry = f'''
-                SELECT r.report_id, r.appointment_id, r.report_message, r.date_report, u.user_name, u.user_type
+                SELECT r.report_id, r.appointment_id, r.report_message, r.date_report, r.writer_id
                 FROM salon_report r
                 JOIN salon_appointment a ON r.appointment_id = a.appointment_id
-                JOIN salon_user u ON r.writer_id = u.user_id
                 WHERE a.provider_id = %s
                 ORDER BY r.date_report DESC
                 '''
@@ -106,22 +105,22 @@ class Database:
                 print(e)
                 return []
     
-    def add_report(self, prof_id, client_id, message):
+    def add_report(self, appt_id, writer_id, message):
         '''Add a new report into the database'''
         qry = '''
-            insert into salon_report (provider_id, consumer_id, report_message, date_report)
-            values (%s, %s, %s, current_date)
+            insert into salon_report (appointment_id, writer_id, report_message)
+            values (%s, %s, %s)
         '''
         with self.__connection.cursor() as curr:
             try:
-                curr.execute(qry, (prof_id, client_id, message))
+                curr.execute(qry, (appt_id, writer_id, message))
             except Exception as e:
                 print(e)
 
     def get_report_by_id(self, report_id):
         ''' Return a Report object using the report_id '''
         from app.report.report import Report
-        qry = 'select report_id, provider_id, consumer_id, report_message, date_report from salon_report where report_id = %s'
+        qry = 'select report_id, appointment_id, report_message, date_report, writer_id from salon_report where report_id = %s'
         with self.__connection.cursor() as curr:
             curr.execute(qry, (report_id,))
             row = curr.fetchone()

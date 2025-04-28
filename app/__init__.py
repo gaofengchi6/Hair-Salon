@@ -8,7 +8,7 @@ def create_app():
     
     app.config.from_object(Config)
     
-    db.run_sql_script('models/database.sql')
+    #db.run_sql_script('models/database.sql')
     from app.main.routes import main_bp
     # from app.administration.routes import admin_bp
     # from app.api.routes import api_bp

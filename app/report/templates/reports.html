@@ -8,13 +8,20 @@
 <div class="scroll">
     {% for report in reports %}
     <div class="report-block">
-        <p>{{ report.consumer_id }}</p>
+        {% set writer = writers[report.report_id] %}
+        {% if writer %}
+        {% if writer.user_type == 'professional' %}
+        <p>professional: {{ writer.user_name }}</p>
+        {% else %}
+        <p>client: {{ writer.user_name }}</p>
+        {% endif %}
+        {% endif %}
         <div class="report">
-            <span class="text">{{ report.message }}</span>
+            <span class="text">{{ report.report_message }}</span>
         </div>
         <div class="options">
             <a href="#">delete</a>
-            <a href="{{ url_for('report_bp.modify_report', prof_id=report.provider_id, report_id=report.report_id)}}">
+            <a href="{{ url_for('report_bp.modify_report', prof_id=prof_id, report_id=report.report_id)}}">
                 modify </a>
         </div>
     </div>
