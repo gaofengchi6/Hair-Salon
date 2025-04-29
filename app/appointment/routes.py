@@ -7,6 +7,7 @@ from .appoint import appoint_obj
 
 
 def filter_appt(filter_wrd):
+    """Filter appointments based on the provided filter criteria."""
     db = Database()
     appt_lists = db.get_all_records("salon_appointment")
     if filter_wrd == "All":
@@ -19,6 +20,7 @@ def filter_appt(filter_wrd):
     return filtered_list
 
 def fetch_appointments(filterby, sortby):
+    """Fetch and process appointments based on filter and sort criteria."""
     db = Database()
     appt_lists = filter_appt(filterby)
     appt_lists_sort = sort_appt(appt_lists, sortby)
@@ -26,6 +28,7 @@ def fetch_appointments(filterby, sortby):
     return appt_lists_sort, nber_appt
 
 def process_appt_form(form):
+    """Process appointment form data and prepare it for database insertion."""
     db = Database()
     res = db.get_single_value("salon_user", "user_name", form.attendee.data, "user_id")
     consumer_id = current_user.id
@@ -45,9 +48,9 @@ def process_appt_form(form):
     return details
 
 def appt_full_details_obj(appt_id):
+    """Get full details of a specific appointment."""
     db = Database()
     details_section = db.get_single_record("salon_appointment", "appointment_id", appt_id)
-        #updated dict
     fulldetails = {
         "appointment_id" : int(appt_id),
         "status" : details_section[1],
@@ -62,14 +65,14 @@ def appt_full_details_obj(appt_id):
         "consumer_name": str(details_section[8]),
         "provider_id": int(details_section[7]),
         "provider_name": str(details_section[9])
-        }
+    }
     appt_obj = appoint_obj(**fulldetails).__fulldetails__()
     return appt_obj
 
 def get_old_appt_details(appt_id):
+    """Retrieves the details of an existing appointment for us to modify it."""
     db = Database()
     old_appt = db.get_single_record("salon_appointment", "appointment_id", appt_id)
-
     details = {
         "status" : old_appt[1],
         "venue" : old_appt[5],
@@ -80,11 +83,11 @@ def get_old_appt_details(appt_id):
         "service_name" : old_appt[12],
         "service_duration" : int(old_appt[10]),
         "price" : old_appt[11]
-        # consumer id is missing 
     }
     return details
 
 def sort_appt(appts, sortby):
+    """Sorts appointments based on the specific type."""
     if sortby == "Date":
         index = 3
     elif sortby == "slot":
@@ -94,14 +97,13 @@ def sort_appt(appts, sortby):
     elif sortby == "Customer":
         index = 8
     sorted_list = sorted(appts, key=lambda x: x[index])
-
     return sorted_list
 
 @appoint_bp.route("/appoint", methods=["POST", "GET"])
 @login_required
 def appoint_home():
+    """Main appointment management route for displaying, filtering, and creating appointments."""
     db = Database()
-    # should the status of a create appt really be like that?
     form = appt_forms()
     user_action = "Create Appointment"
     if request.method == "POST" and not form.submit.data:
@@ -117,8 +119,7 @@ def appoint_home():
 
     if request.method == "POST":
         if form.validate_on_submit():
-            # Check if this is a filter/sort change or appointment creation
-            if form.submit.data:  # This is an appointment creation
+            if form.submit.data:
                 details = process_appt_form(form)
                 if details:
                     try:
@@ -145,19 +146,15 @@ def appoint_home():
 @appoint_bp.route("/appoint_details/<int:appt_id>", methods=['POST', 'GET'])
 @login_required
 def show_appt_details(appt_id):
-    # set the display of the appointment to be display="block"
+    """Display detailed information about a specific appointment."""
     db = Database()
-    # appt_fetch = fetch_appointments()
     user_action = "Create Appointment"
-
     form = appt_forms()
     appt_fetch = fetch_appointments(form.filter.data, form.sort.data)
     if request.method == "POST":
         if form.validate_on_submit():
-            # res = db.get_single_value("salon_user", "user_name", form.attendee.data, "user_id")   
             details = process_appt_form(form)
             if details:
-                # new_appt = appoint_obj(**details)
                 try:
                     db.insert_into_table("salon_appointment", **details)
                     appt_fetch = fetch_appointments(form.filter.data, form.sort.data)
@@ -182,9 +179,9 @@ def show_appt_details(appt_id):
 @appoint_bp.route("/delete/<int:appt_id>", methods=['POST', 'GET'])
 @login_required
 def delete_appt(appt_id):
+    """Delete a specific appointment and its the row on the records table that is linked with it"""
     db = Database()
     try:
-        # if db.get_single_record("salon_report", "appointment_id", appt_id):
         db.delete_from_table("salon_report", "appointment_id", appt_id)
         flash("delete appt from reports table")
         db.delete_from_table("salon_appointment", "appointment_id", appt_id)
@@ -197,20 +194,15 @@ def delete_appt(appt_id):
 @appoint_bp.route("/modify/<int:appt_id>")
 @login_required
 def modify_appoint(appt_id):
-    # need to update the database too
+    """Modify an existing appointment."""
     db = Database()
-    # NEED TO CREATE A CUSTOMER ID AND PROVIDER ID TO HAVE DATA TO INSERT INTO THE APPT TABLE
-    # appt_fetch = fetch_appointments()
-    # nber_appt = db.get_nber_of_records("salon_appointment")
     user_action = "Modify Appointment"
     details = get_old_appt_details(appt_id)
     form = modify_appt(**details)
     appt_fetch = fetch_appointments(form.filter.data, form.sort.data)
 
-    # add if request is post condition
     if form.validate_on_submit():
         details = process_appt_form(form)
-
         if details:
             [db.update_table("salon_appointment", k, v, "appointment_id", appt_id) for k, v in details.items()]
             flash("appointment updated successfully", "success")
