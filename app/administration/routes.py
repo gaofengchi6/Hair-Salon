@@ -61,8 +61,15 @@ def manage_admin_appoint():
 
 @admin_bp.route('/admin_super', methods=['GET', 'POST'])
 def manage_admin_super():
-
-    return render_template('manage_admin_super.html')
+    add_member_form = AddMemberForm()
+    edit_member_form = EditMemberForm()
+    members = Admin.get_all_members()
+    return render_template(
+        'manage_admin_super.html',
+        form=add_member_form,
+        edit_form=edit_member_form,
+        members=members
+    )
 
 @admin_bp.route('/add_member', methods=['GET', 'POST'])
 def add_member():
@@ -118,12 +125,15 @@ def edit_member():
         return redirect(url_for('admin_bp.manage_admin_user'))
 
     form = EditMemberForm()
+    print("Form validation result:", form.validate_on_submit())
+    print("Form validation errors:", form.errors)
+    for field, errors in form.errors.items():
+        print(f"Field '{field}' has errors: {errors}")
 
     if request.method == 'POST' and form.validate_on_submit():
         # Now update the user in the database
         success = Admin.update_member(
-            member_id=user['user_id'],
-            user_name=form.username.data,
+            username=form.username.data,
             email=form.email.data,
             user_type=form.user_type.data,
             phone_number=form.phone.data,
@@ -142,15 +152,15 @@ def edit_member():
             return redirect(url_for('admin_bp.manage_admin_user'))
 
     # Pre-fill form fields when displaying the form
-    form.username.data = user['user_name']
-    form.email.data = user['email']
-    form.user_type.data = user['user_type']
-    form.phone.data = user['phone_number']
-    form.address.data = user['address']
-    form.age.data = user['age']
-    form.speciality.data = user['speciality']
-    form.access_level.data = user['access_level']
-    form.pay_rate.data = user['pay_rate']
+    form.username.data = user.user_name
+    form.email.data = user.email
+    form.user_type.data = user.user_type
+    form.phone.data = user.phone_number
+    form.address.data = user.address
+    form.age.data = user.age
+    form.speciality.data = user.speciality
+    form.access_level.data = user.access_level
+    form.pay_rate.data = user.pay_rate
 
     return render_template('edit_member.html', form=form, member_user_name=member_user_name)
 
@@ -179,11 +189,6 @@ def edit_appointment(appointment_id):
 
 @admin_bp.route('/delete_appointment/<int:appointment_id>', methods=['POST'])
 def delete_appointment(appointment_id):
-    admin = Admin(appointment_id)
-    if admin.delete_appointment(appointment_id):
-        flash('Appointment deleted successfully!', 'success')
-    else:
-        flash('Failed to delete appointment.', 'danger')
     return redirect(url_for('appoint_bp.appoint'))
 
 @admin_bp.route('/add_report', methods=['GET', 'POST'])
@@ -196,11 +201,6 @@ def edit_report(report_id):
 
 @admin_bp.route('/delete_report/<int:report_id>', methods=['POST'])
 def delete_report(report_id):
-    admin = Admin(report_id)
-    if admin.delete_report(report_id):
-        flash('Report deleted successfully!', 'success')
-    else:
-        flash('Failed to delete report.', 'danger')
     return redirect(url_for('report_bp.reports'))
 """
 

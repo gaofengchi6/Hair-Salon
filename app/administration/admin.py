@@ -82,7 +82,7 @@ class Admin:
             print("Error creating member:", e)
             return False
         
-    def update_member(member_id, user_name, email, user_type, phone_number, address, age, speciality, access_level, pay_rate):
+    def update_member(username, email, user_type, phone_number, address, age, speciality, access_level, pay_rate):
         try:
             with db.get_cursor() as cursor:
                 cursor.execute("""
@@ -96,8 +96,8 @@ class Admin:
                         speciality = %s,
                         access_level = %s,
                         pay_rate = %s
-                    WHERE user_id = %s
-                """, (user_name, email, user_type, phone_number, address, age, speciality, access_level, pay_rate, member_id))
+                    WHERE user_name = %s
+                """, (username, email, user_type, phone_number, address, age, speciality, access_level, pay_rate, username))
                 db.db_conn().commit()
                 return True
         except Exception as e:

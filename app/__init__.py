@@ -3,7 +3,7 @@ from config import Config
 from flask_login import LoginManager
 def create_app():
     app = Flask(__name__)
-    app.config['SECRET_KEY'] = 'a_super_secret_key_1234'
+    app.config['SECRET_KEY'] = 'verysecretkey123456'
     
     app.config.from_object(Config)
     from app.main.routes import main_bp

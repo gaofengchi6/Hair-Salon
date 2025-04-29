@@ -32,9 +32,9 @@
     {{ form.submit(value="Add new member") }}
 </form>
 
-<!-- Edit Member Form -->
 <h3>Edit a Member</h3>
 <form method="post" action="{{ url_for('admin_bp.edit_member') }}">
+    {{ form.hidden_tag() }}
     <label for="member">Choose a member:</label>
     <select name="member" id="member" required>
         <option value="" disabled selected>Select a member</option>
