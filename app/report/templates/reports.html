@@ -20,9 +20,15 @@
             <span class="text">{{ report.report_message }}</span>
         </div>
         <div class="options">
-            <a href="#">delete</a>
+            {% if user and report.writer_id == user.id %}
+            <a href="{{ url_for('report_bp.delete_report', prof_id=prof_id, report_id=report.report_id) }}"
+                onclick="return confirm('Are you sure you want to delete this report?');">
+                delete
+            </a>
             <a href="{{ url_for('report_bp.modify_report', prof_id=prof_id, report_id=report.report_id)}}">
-                modify </a>
+                modify
+            </a>
+            {% endif %}
         </div>
     </div>
     {% endfor %}

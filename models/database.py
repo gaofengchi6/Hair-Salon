@@ -19,10 +19,9 @@ class Database:
                 host=Config.DB_HOST,
                 port=Config.DB_PORT
             )
-            print("✅ Connected successfully")
             return conn
         except Exception as e:
-            print("❌ Database connection error:", e)
+            print(e)
             return None
 
     def __reconnect(self):
@@ -155,25 +154,37 @@ class Database:
                 print(e)
                 return []
     
-    def get_single_record(self, table, col_name, cond):
-        '''Returns an object based on the provided condition'''
-        self.cursor = self.get_cursor()
+    def delete_report(self, report_id):
+        '''
+        Deletes a report based on report_id.
+        '''
+        qry = '''
+        DELETE FROM salon_report
+        WHERE report_id = %s
+        '''
+        with self.__connection.cursor() as curr:
+            try:
+                curr.execute(qry, (report_id,))
+                self.__connection.commit()
+            except Exception as e:
+                print(e)
+                
+    def get_latest_appointment_for_provider(self, prof_id):
+        qry = '''
+        SELECT appointment_id
+            FROM salon_appointment
+        WHERE provider_id = %s
+        ORDER BY appointment_date DESC
+        LIMIT 1
+        '''
+        with self.__connection.cursor() as curr:
+            try:
 
-        if isinstance(cond, str):
-            cond = f"'{cond}'"
-        qry = f"""
-            SELECT * FROM {table} WHERE {col_name}={cond}
-            """
-
-        try:
-            self.cursor.execute(qry)
-            #fetching all in the case that the sections have the same class but in diferent classrooms
-            return self.cursor.fetchone()
-        except Exception as e:
-            print(e)
-        if self.cursor:
-            self.cursor.close()
-        self.close()
+                curr.execute(qry, (prof_id,))
+                row = curr.fetchone()
+                return row[0] if row else None
+            except Exception as e:
+                print(e)
 
 import pdb
 db = Database()
