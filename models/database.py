@@ -99,9 +99,6 @@ class Database:
 
         try:
             self.cursor.execute(qry)
-            #fetching all in the case that the sections have the same class but in diferent classrooms
-            if table == "section":
-                return self.cursor.fetchall()
             return self.cursor.fetchone()
         except Exception as e:
             print(e)
@@ -114,18 +111,20 @@ class Database:
         '''
         Add an set of record to a specific table in the database
         '''
+        print("we are in the insert")
         self.cursor = self.get_cursor()
         columns=", ".join(values.keys())
-        input_values=", ".join(
-            f"'{v}'" if isinstance(v, str) else f"{v}" for v in values.values()
-        )
+        placeholder =",".join(["%s"] * len(values))
+        input_values=list(values.values())
 
         qry= f"""
             INSERT INTO {table}({columns})
-            VALUES ({input_values})
+            VALUES ({placeholder})
             """
         try:
-            self.cursor.execute(qry)
+            self.cursor.execute(qry, input_values)
+            print("we are executing")
+            self.__connection.commit()
         except Exception as e:
             print(e)
         if self.cursor:
@@ -165,30 +164,66 @@ class Database:
             WHERE {id_col} = {cond}
         """
         
-        with self.get_cursor() as curr:
+        with self.get_cursor() as self.cursor:
             try:
-                curr.execute(qry)
+                self.cursor.execute(qry)
             except Exception as e:
                 print(f"Error updating table: {e}")
+        if self.cursor:
+            self.cursor.close()
+        self.close()
 
-    def delete_from_table(self, table, cond):
+    def delete_from_table(self, table, col, cond):
+        if isinstance(cond, int):
+            cond = str(cond)
+        else:
+            cond = f"'{cond}'"
         qry = f"""
-            delete from {table} where {cond}
+            delete from {table} where {col} = {cond}
         """
-        with self.get_cursor() as curr:
+        # print(f"Executing query: {qry}")
+        with self.get_cursor() as self.cursor:
             try:
-                curr.execute(qry)
+                # print(f"Executing query: {qry}")
+                self.cursor.execute(qry)
+                self.__connection.commit()
             except Exception as e:
                 print(f"Error updating table: {e}")
+        if self.cursor:
+            self.cursor.close()
+        self.close()
 
 
     def get_salon_employees(self):
         qry=f"select user_name from salon_user where user_type = 'professional'"
-        with self.get_cursor() as curr:
+        with self.get_cursor() as self.cursor:
             try:
-                curr.execute(qry)
+                self.cursor.execute(qry)
+                return self.cursor.fetchall()
             except Exception as e:
                 print(f"Error updating table: {e}")
+        if self.cursor:
+            self.cursor.close()
+        self.close()
+
+    def get_single_value(self, table, col_name, cond, value_col):
+        '''Returns an value based on the provided condition'''
+        self.cursor = self.get_cursor()
+        
+        if isinstance(cond, str):
+            cond = f"'{cond}'"
+        qry = f"""
+            SELECT {value_col} FROM {table} WHERE {col_name}={cond}
+            """
+
+        try:
+            self.cursor.execute(qry)
+            return self.cursor.fetchone()
+        except Exception as e:
+            print(e)
+        if self.cursor:
+            self.cursor.close()
+        self.close()
 
 import pdb
 db = Database()

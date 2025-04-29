@@ -155,19 +155,38 @@
 {% block right_col %}
     <h2>LIST ALL APPOINTMENTS : {{nber_appt[0]}}</h2>
     <!-- should create appt_sort form -->
-    {{appt_form.filter(placeholder="FILTER BY", class="appt_form_row")}}
-    {% for appt in appointments %}
-        <section class="appt_preview">
-            <p>Appointment ID: {{appt[0]}}</p>
-            <p>Customer: {{appt[8]}}</p>
-            <p>Professional: {{appt[9]}}</p>
-            <p>Date: {{appt[3]}}</p>
-            <p>Slot: {{appt[4]}}</p>
-            <p>Status: {{appt[1]}}</p>
+    <section id="appt_filter">
+        <form method="POST" action="{{ url_for('appoint_bp.appoint_home') }}">
+            {{ appt_form.hidden_tag() }}
+            
+            <div>
+              {{ appt_form.filter.label }}
+              {{ appt_form.filter }}
+            </div>
+            
+            <div>
+              {{ appt_form.sort.label }}
+              {{ appt_form.sort }}
+            </div>
+            
+            <input type="submit" value="Apply filter">
+        </form>
+    </section>
 
-            <p><a href="{{url_for('appoint_bp.show_appt_details', appt_id=appt[0])}}">show details</a></p>
-            <p><a href="{{url_for('appoint_bp.modify_appoint', appt_id=appt[0])}}">MODIFY</a></p>
-            <P><a href="{{url_for('appoint_bp.delete_appt', appt_id=appt[0])}}">DELETE</a></P>
-        </section>
-    {% endfor %}
+    <section id="appt_lists">
+        {% for appt in appointments %}
+            <section class="appt_preview">
+                <p>Appointment ID: {{appt[0]}}</p>
+                <p>Customer: {{appt[8]}}</p>
+                <p>Professional: {{appt[9]}}</p>
+                <p>Date: {{appt[3]}}</p>
+                <p>Slot: {{appt[4]}}</p>
+                <p>Status: {{appt[1]}}</p>
+
+                <p><a href="{{url_for('appoint_bp.show_appt_details', appt_id=appt[0])}}">show details</a></p>
+                <p><a href="{{url_for('appoint_bp.modify_appoint', appt_id=appt[0])}}">MODIFY</a></p>
+                <P><a href="{{url_for('appoint_bp.delete_appt', appt_id=appt[0])}}">DELETE</a></P>
+            </section>
+        {% endfor %}
+    </section>
 {% endblock %}

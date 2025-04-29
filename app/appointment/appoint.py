@@ -2,18 +2,18 @@
 '''
 class appoint_obj():
     def __init__(self, **details):
-        self.appt_id = details.appointment_id
-        self.status = details.status
-        self.approved = details.approved
-        self.date = details.date_appoint
-        self.slot = details.slot
-        self.venue = details.venue
-        self.consumer_id = details.consumer_id
-        self.provider_id = details.provider_id
-        self.consumer_name = details.consumer_name
-        self.provider_name = details.provider_name
-        self.service_duration = details.nber_service_duration
-        self.price = details.price
+        self.appt_id = details.get("appointment_id")
+        self.status = details.get("status")
+        self.approved = details.get("approved") if details.get("approved") else "requested"
+        self.date = details.get("appt_date")
+        self.slot = details.get("slots")
+        self.venue = details.get("venue")
+        self.consumer_id = details.get("consumer_id")
+        self.provider_id = details.get("provider_id")
+        self.consumer_name = details.get("consumer_name")
+        self.provider_name = details.get("provider_name")
+        self.service_duration = details.get("duration")
+        self.price = details.get("price")
 
     def __str__(self):
         return f"""
@@ -26,6 +26,7 @@ class appoint_obj():
     def __fulldetails__(self):
         return f"""
             <p>appt ID: {self.appt_id} </p>
+            <p>status: {self.approved} </p>
             {self.__str__()}
             <p>Venue {self.venue} </p>
             <p>Service duration {self.service_duration} </p>
