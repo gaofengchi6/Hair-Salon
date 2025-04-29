@@ -169,6 +169,26 @@ class Database:
             except Exception as e:
                 print(e)
                 
+    def get_appointment_id(self, client_id, prof_id):
+        '''
+        Returns the appointment_id for a given client-provider pair.
+        Assumes one appointment, or returns the first one found.
+        '''
+        qry = '''
+            SELECT appointment_id
+            FROM salon_appointment
+            WHERE consumer_id = %s AND provider_id = %s
+            LIMIT 1
+        '''
+        with self.__connection.cursor() as curr:
+            try:
+                curr.execute(qry, (client_id, prof_id))
+                row = curr.fetchone()
+                return row[0] if row else None
+            except Exception as e:
+                print("Error in get_appointment_id:", e)
+                return None
+    
     def get_latest_appointment_for_provider(self, prof_id):
         qry = '''
         SELECT appointment_id
