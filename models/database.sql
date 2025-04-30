@@ -52,6 +52,7 @@ CREATE TABLE user_log (
  
 
  
+
 -- -------------------------------------------------
 
 -- SALON_APPOINTMENT TABLE
@@ -142,3 +143,4 @@ COMMIT;
 -- select COLUMN_NAME from ALL_TAB_COLUMNS where TABLE_NAME='SALON_USER';
 -- select COLUMN_NAME from ALL_TAB_COLUMNS where TABLE_NAME='SALON_APPOINTMENT';
 -- select COLUMN_NAME from ALL_TAB_COLUMNS where TABLE_NAME='SALON_REPORT';
+
