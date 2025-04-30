@@ -1,8 +1,3 @@
-<<<<<<< HEAD
-
-
-
-=======
 from flask_wtf import FlaskForm
 from wtforms import HiddenField, PasswordField, StringField, SubmitField, SelectField, IntegerField, FloatField
 from wtforms.validators import DataRequired, Length, NumberRange, Email
@@ -37,4 +32,4 @@ class MemberForm(FlaskForm):
     username = StringField('Username', validators=[DataRequired()])
     member_type = SelectField('Type', choices=[('client', 'Client'), ('professional', 'Professional'), ('admin', 'Admin')])
     submit = SubmitField('Save Member')
->>>>>>> 24ad1f77266ade9da2c235d0e77d9ba1b323095f
+

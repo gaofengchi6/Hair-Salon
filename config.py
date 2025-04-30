@@ -3,8 +3,9 @@ import os
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 class Config:     
     DB_NAME = os.environ.get("DB_NAME")
-    DB_USER = "2233597"
-    DB_PASSWORD = "randompwd"
+    #DB_USER = "2233597"
+    #DB_PASSWORD = "randompwd"
+    #DB_NAME = "projectdb"
     DB_USER = os.environ.get("DB_USER")
     DB_PASSWORD = os.environ.get("DB_PASSWORD")
     DB_HOST = "cspostgres.dawsoncollege.qc.ca"

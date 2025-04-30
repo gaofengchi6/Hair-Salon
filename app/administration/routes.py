@@ -1,9 +1,4 @@
-<<<<<<< HEAD
 
-
-
-
-=======
 from flask import Blueprint, render_template, redirect, url_for, flash, request
 from models.database import db
 from . import admin_bp
@@ -236,5 +231,5 @@ def edit_report(report_id):
 def delete_report(report_id):
     return redirect(url_for('report_bp.view_reports', prof_id=report_id))
 
->>>>>>> 24ad1f77266ade9da2c235d0e77d9ba1b323095f
+
 
