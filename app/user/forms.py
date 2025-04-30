@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
 from wtforms import StringField, PasswordField, SubmitField, SelectField, FileField, IntegerField
-from wtforms.validators import DataRequired, Email, Length, NumberRange, Optional
+from wtforms.validators import DataRequired, Email, Length, NumberRange, Optional, EqualTo
 
 class RegistrationForm(FlaskForm):
     user_name = StringField('Username', validators=[DataRequired(), Length(min=2, max=15)])
@@ -23,6 +23,23 @@ class ProfileUpdateForm(FlaskForm):
     submit = SubmitField('Update Profile')
     
 class CreateInviteForm(FlaskForm):
-    user_type = SelectField('User Type', choices=[('professional', 'Professional'), ('client', 'Client')], validators=[DataRequired()])
+    speciality = SelectField(
+        'Speciality',
+        choices=[('manager', 'Manager'), ('Hair-dresser', 'Hair-dresser'), ('assistant', 'Assistant')],
+        validators=[DataRequired()]
+    )
     max_uses = IntegerField('Max Uses', validators=[DataRequired(), NumberRange(min=1)])
     submit = SubmitField('Create Invite')
+
+
+class ChangePasswordForm(FlaskForm):
+    current_password = PasswordField('Current Password', validators=[DataRequired()])
+    new_password = PasswordField('New Password', validators=[
+        DataRequired(),
+        Length(min=6, message="Password must be at least 6 characters long.")
+    ])
+    confirm_password = PasswordField('Confirm New Password', validators=[
+        DataRequired(),
+        EqualTo('new_password', message='Passwords must match.')
+    ])
+    submit = SubmitField('Change Password')

@@ -4,7 +4,7 @@ class InviteCode:
     @staticmethod
     def verify_code(code):
         query = """
-            SELECT code, user_type, max_uses, used_count, active
+            SELECT code, speciality, max_uses, used_count, active
             FROM invite_code
             WHERE code = %s
         """
@@ -13,8 +13,8 @@ class InviteCode:
             result = cursor.fetchone()
             if not result:
                 return False
-            _, user_type, max_uses, used_count, active = result
-            return active and used_count < max_uses and user_type == 'professional'
+            _, speciality, max_uses, used_count, active = result
+            return active and used_count < max_uses and speciality in ['manager', 'Hair-dresser', 'assistant']
 
     @staticmethod
     def use_code(code):
@@ -26,3 +26,12 @@ class InviteCode:
         with db.get_cursor() as cursor:
             cursor.execute(query, (code,))
             db.db_conn().commit()
+
+    @staticmethod
+    def get_speciality(code):
+        query = "SELECT speciality FROM invite_code WHERE code = %s"
+        with db.get_cursor() as cursor:
+            cursor.execute(query, (code,))
+            result = cursor.fetchone()
+            return result[0] if result else None
+

@@ -25,18 +25,25 @@ class User(UserMixin):
     
     
     @staticmethod
-    def create_user(user_name, password, email, age=18, speciality="Hair-dresser",
-                    user_type="client", access_level=1, invite_code=None,
-                    phone_number="CSIT", address="CS", user_image="default-user.png",
-                    active=True, pay_rate=15.75):
+    def create_user(user_name, password, email, age=18, speciality=None,
+                user_type="client", access_level=1, invite_code=None,
+                phone_number="CSIT", address="CS", user_image="default-user.png",
+                active=True, pay_rate=15.75):
+
         if user_type == 'professional':
             if not invite_code or not InviteCode.verify_code(invite_code):
-                user_type = 'client' 
+                user_type = 'client'
+                speciality = "None" 
             else:
-                InviteCode.use_code(invite_code)  # use the code
+                speciality = InviteCode.get_speciality(invite_code)
+                InviteCode.use_code(invite_code)
+        elif user_type == 'admin':
 
-        elif user_type == 'admin': # prevent creating admin users 
             user_type = 'client'
+            speciality = 'None'
+
+        if not speciality:
+            speciality = "Hair-dresser"
 
         hashed = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
 
@@ -49,13 +56,14 @@ class User(UserMixin):
         try:
             with db.get_cursor() as cursor:
                 cursor.execute(query, (user_name, hashed, email, age, speciality, user_type, access_level,
-                                       phone_number, address, user_image, active, pay_rate))
+                                    phone_number, address, user_image, active, pay_rate))
                 user_id = cursor.fetchone()[0]
                 return User(user_id, user_name, hashed, email, age, speciality, user_type, access_level,
                             phone_number, address, user_image, active, pay_rate)
         except Exception as e:
             print("Error creating user:", e)
             return None
+
 
     @staticmethod
     def get_by_username(user_name):
@@ -107,3 +115,5 @@ class User(UserMixin):
         except Exception as e:
             print("Error updating user:", e)
             return False
+        
+

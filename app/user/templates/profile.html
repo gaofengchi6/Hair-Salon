@@ -27,4 +27,6 @@
     <p>{{ form.user_image.label }}<br>{{ form.user_image }}</p>
     <p>{{ form.submit }}</p>
 </form>
+<p><a href="{{ url_for('user_bp.change_password') }}">Change Password</a></p>
+
 {% endblock %}

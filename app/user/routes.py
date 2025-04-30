@@ -1,41 +1,54 @@
 from flask import render_template, redirect, url_for, flash, request, current_app
 from flask_login import login_user, logout_user, login_required, current_user
 from . import user_bp
-from .forms import RegistrationForm, LoginForm, ProfileUpdateForm, CreateInviteForm
+from .forms import RegistrationForm, LoginForm, ProfileUpdateForm, CreateInviteForm, ChangePasswordForm
 from .user import User  
+from .invite import InviteCode
 from models.database import db
 import secrets
 import os
 from werkzeug.utils import secure_filename
-
+import bcrypt
 
 
 def allowed_file(filename):
     return '.' in filename and \
            filename.rsplit('.', 1)[1].lower() in current_app.config['ALLOWED_EXTENSIONS']
+           
+def log_user_action(user_id, action):
+    try:
+        with db.get_cursor() as cursor:
+            cursor.execute("""
+                INSERT INTO user_log (user_id, action)
+                VALUES (%s, %s)
+            """, (user_id, action))
+            db.db_conn().commit()
+    except Exception as e:
+        print("Log error:", e)
+        
 # Registration
 
 @user_bp.route('/register', methods=['GET', 'POST'])
 def register():
     form = RegistrationForm()
     if form.validate_on_submit():
-        invite_code = form.invite_code.data if form.user_type.data == 'professional' else None
-
         user = User.create_user(
             user_name=form.user_name.data,
             password=form.password.data,
             email=form.email.data,
             user_type=form.user_type.data,
-            invite_code=invite_code
+            invite_code=form.invite_code.data.strip()
         )
 
         if user:
             flash("Registration successful! Please log in.", "success")
             return redirect(url_for('user_bp.login'))
         else:
-            flash("Registration failed. User name or email might already exist. Or invite code invalid.", "danger")
+            flash("Registration failed. Username or email might already exist.", "danger")
 
     return render_template('register.html', form=form)
+
+
 
 
 
@@ -50,6 +63,7 @@ def login():
         if user and user.check_password(form.password.data):
             login_user(user)
             flash("Logged in successfully!", "success")
+            log_user_action(user.id, "Logged in")
             return redirect(url_for('main_bp.home'))
         else:
             flash("Invalid credentials", "danger")
@@ -59,8 +73,10 @@ def login():
 @user_bp.route('/logout')
 @login_required
 def logout():
+    log_user_action(current_user.id, "Logged out")
     logout_user()
     flash("You have been logged out.", "info")
+
     return redirect(url_for('main_bp.home'))
 
 
@@ -103,6 +119,7 @@ def profile():
                 db.db_conn().commit()
 
             flash("Profile updated successfully", "success")
+            log_user_action(current_user.id, "Updated profile")
         except Exception as e:
             print("Profile update error:", e)
             flash("An error occurred updating your profile.", "danger")
@@ -122,14 +139,72 @@ def create_invite():
         try:
             with db.get_cursor() as cursor:
                 cursor.execute("""
-                    INSERT INTO invite_code (code, user_type, max_uses, active)
+                    INSERT INTO invite_code (code, speciality, max_uses, active)
                     VALUES (%s, %s, %s, TRUE)
-                """, (code, form.user_type.data, form.max_uses.data))
+                """, (code, form.speciality.data, form.max_uses.data))
                 db.db_conn().commit()
-            flash(f"Invite code {code} created for {form.user_type.data}!", "success")
+            flash(f"Invite code {code} created for {form.speciality.data}!", "success")
         except Exception as e:
             print("Invite creation error:", e)
             flash("Failed to create invite code.", "danger")
         return redirect(url_for('user_bp.create_invite'))
-    
+
     return render_template('create_invite.html', form=form)
+
+@user_bp.route('/change_password', methods=['GET', 'POST'])
+@login_required
+def change_password():
+    form = ChangePasswordForm()
+    if form.validate_on_submit():
+        try:
+            current_hashed = current_user.password_hash.encode('utf-8') if isinstance(current_user.password_hash, str) else current_user.password_hash
+            current_input = form.current_password.data.encode('utf-8')
+
+            if not bcrypt.checkpw(current_input, current_hashed):
+                flash("Current password is incorrect.", "danger")
+                return redirect(url_for('user_bp.change_password'))
+
+            new_password_bytes = form.new_password.data.encode('utf-8')
+            new_hashed = bcrypt.hashpw(new_password_bytes, bcrypt.gensalt())
+
+            new_hashed_str = new_hashed.decode('utf-8')
+
+            with db.get_cursor() as cursor:
+                cursor.execute("""
+                    UPDATE salon_user
+                    SET password = %s
+                    WHERE user_id = %s
+                """, (new_hashed_str, current_user.id))
+                db.db_conn().commit()
+
+            flash("Password changed successfully.", "success")
+            log_user_action(current_user.id, "Changed password")
+            return redirect(url_for('user_bp.profile'))
+
+        except Exception as e:
+            print("Password update error:", e)
+            flash("An error occurred while updating your password.", "danger")
+
+    return render_template('change_password.html', form=form)
+
+
+@user_bp.route('/user_logs')
+@login_required
+def user_logs():
+    if current_user.user_type != 'admin':
+        flash("Unauthorized access", "danger")
+        return redirect(url_for('main_bp.home'))
+
+    with db.get_cursor() as cursor:
+        cursor.execute("""
+            SELECT ul.log_id, u.user_name, ul.action, ul.timestamp
+            FROM user_log ul
+            JOIN salon_user u ON ul.user_id = u.user_id
+            ORDER BY ul.timestamp DESC
+            LIMIT 100
+        """)
+        logs = cursor.fetchall()
+
+    return render_template('user_logs.html', logs=logs)
+
+
