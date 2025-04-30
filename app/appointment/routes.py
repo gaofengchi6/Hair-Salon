@@ -100,9 +100,9 @@ def sort_appt(appts, sortby):
     return sorted_list
 
 @appoint_bp.route("/appoint", methods=["POST", "GET"])
-@login_required
 def appoint_home():
     """Main appointment management route for displaying, filtering, and creating appointments."""
+    
     db = Database()
     form = appt_forms()
     user_action = "Create Appointment"
@@ -110,37 +110,45 @@ def appoint_home():
         appt_fetch = fetch_appointments(form.filter.data, form.sort.data)
         flash("filter applied!!!", "success")
         return render_template("appoint.html", 
-                         appt_form=form, 
-                         user_action=user_action, 
-                         nber_appt=appt_fetch[1], 
-                         appointments=appt_fetch[0])
+                        appt_form=form, 
+                        user_action=user_action, 
+                        nber_appt=appt_fetch[1], 
+                        appointments=appt_fetch[0])
     
     appt_fetch = fetch_appointments(form.filter.data, form.sort.data)
 
     if request.method == "POST":
-        if form.validate_on_submit():
-            if form.submit.data:
-                details = process_appt_form(form)
-                if details:
-                    try:
-                        db.insert_into_table("salon_appointment", **details)
-                        flash("successfully created your appointment", "success")
-                        return redirect(url_for("appoint_bp.appoint_home"))
-                    except Exception as e:
-                        abort(404, e)
+        if current_user is not None:
+            if current_user.access_level == 1 or current_user.access_level == 2:
+                if form.validate_on_submit():
+                    if form.submit.data:
+                        details = process_appt_form(form)
+                        if details:
+                            try:
+                                db.insert_into_table("salon_appointment", **details)
+                                flash("successfully created your appointment", "success")
+                                return redirect(url_for("appoint_bp.appoint_home"))
+                            except Exception as e:
+                                abort(404, e)
+                        else:
+                            flash("could not create appointment", "danger")
+                    else:
+                        appt_fetch = fetch_appointments(form.filter.data, form.sort.data)
+                        flash("Filter/Sort updated", "success")
                 else:
-                    flash("could not create appointment", "danger")
+                    flash("invalid form data. Please correct and try again", "danger")
             else:
-                appt_fetch = fetch_appointments(form.filter.data, form.sort.data)
-                flash("Filter/Sort updated", "success")
+                flash("Insufficient authority!! Please create an account")
+                return redirect(url_for("user_bp.home"))
         else:
-            flash("invalid form data. Please correct and try again", "danger")
-    
+            flash("Not logged in!! Cannot create appointment")
+        
     return render_template("appoint.html", 
-                         appt_form=form, 
-                         user_action=user_action, 
-                         nber_appt=appt_fetch[1], 
-                         appointments=appt_fetch[0])
+                        appt_form=form, 
+                        user_action=user_action, 
+                        nber_appt=appt_fetch[1], 
+                        appointments=appt_fetch[0])
+    
 
 
 @appoint_bp.route("/appoint_details/<int:appt_id>", methods=['POST', 'GET'])
@@ -180,35 +188,46 @@ def show_appt_details(appt_id):
 @login_required
 def delete_appt(appt_id):
     """Delete a specific appointment and its the row on the records table that is linked with it"""
-    db = Database()
-    try:
-        db.delete_from_table("salon_report", "appointment_id", appt_id)
-        flash("delete appt from reports table")
-        db.delete_from_table("salon_appointment", "appointment_id", appt_id)
-        flash("sucessfully deleted the appointment", "success")
+    if current_user.user_type == "admin_appoint" or current_user.user_type == "admin_super":
+        db = Database()
+        try:
+            db.delete_from_table("salon_report", "appointment_id", appt_id)
+            flash("delete appt from reports table")
+            db.delete_from_table("salon_appointment", "appointment_id", appt_id)
+            flash("sucessfully deleted the appointment", "success")
 
+            return redirect(url_for("appoint_bp.appoint_home"))
+        except Exception as e:
+            abort(404, e)
+    else:
+        flash("Cannot perform action. Need higher privileges", "danger")
         return redirect(url_for("appoint_bp.appoint_home"))
-    except Exception as e:
-        abort(404, e)
 
 @appoint_bp.route("/modify/<int:appt_id>")
 @login_required
 def modify_appoint(appt_id):
     """Modify an existing appointment."""
     db = Database()
-    user_action = "Modify Appointment"
-    details = get_old_appt_details(appt_id)
-    form = modify_appt(**details)
-    appt_fetch = fetch_appointments(form.filter.data, form.sort.data)
+    appt_owner1 = db.get_single_value("salon_appointment", "appointment_id", appt_id, "consumer_name")[0]
+    appt_owner2  = db.get_single_value("salon_appointment", "appointment_id", appt_id, "provider_name")[0]
+    if current_user.user_type == "admin_appoint" or current_user.user_type == "admin_super" or current_user.user_name == appt_owner1 or current_user.user_name == appt_owner2:
+        
+        user_action = "Modify Appointment"
+        details = get_old_appt_details(appt_id)
+        form = modify_appt(**details)
+        appt_fetch = fetch_appointments(form.filter.data, form.sort.data)
 
-    if form.validate_on_submit():
-        details = process_appt_form(form)
-        if details:
-            [db.update_table("salon_appointment", k, v, "appointment_id", appt_id) for k, v in details.items()]
-            flash("appointment updated successfully", "success")
-            return redirect(url_for("appoint_bp.appoint_home"))
-        else:
-            flash("could not update appointment", "danger")
+        if form.validate_on_submit():
+            details = process_appt_form(form)
+            if details:
+                [db.update_table("salon_appointment", k, v, "appointment_id", appt_id) for k, v in details.items()]
+                flash("appointment updated successfully", "success")
+                return redirect(url_for("appoint_bp.appoint_home"))
+            else:
+                flash("could not update appointment", "danger")
+            return render_template("appoint.html", appt_form=form, user_action=user_action, nber_appt=appt_fetch[1], appointments=appt_fetch[0])
         return render_template("appoint.html", appt_form=form, user_action=user_action, nber_appt=appt_fetch[1], appointments=appt_fetch[0])
-    return render_template("appoint.html", appt_form=form, user_action=user_action, nber_appt=appt_fetch[1], appointments=appt_fetch[0])
+    else:
+        flash("Not your appointment?!?! Need elevated privileges Cannot modify blueprint", "danger")
+        return redirect(url_for("appoint_bp.appoint_home"))
     

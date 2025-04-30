@@ -10,8 +10,8 @@
             <div class ="nav-message">
                 <nav>
                     <a href="{{ url_for('main_bp.home') }}">Home</a>
+                    <a href="{{ url_for('appoint_bp.appoint_home') }}">List Appointments</a>
                     {% if current_user.is_authenticated %}
-                        <a href="{{ url_for('appoint_bp.appoint_home') }}">List Appointments</a>
                         <a href="{{ url_for('user_bp.profile') }}">Profile</a>
                         <a href="{{ url_for('user_bp.logout') }}">Logout</a>
                     {% else %}
