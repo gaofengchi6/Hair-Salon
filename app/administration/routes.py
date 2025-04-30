@@ -39,19 +39,42 @@ def admin():
 
 @admin_bp.route('/members', methods=['GET'])
 def members():
-    members = Admin.get_all_members()
-    return render_template('members.html', members=members)
+    username = request.args.get('username', '').strip().lower()
+    user_type = request.args.get('user_type', '').strip().lower()
+    phone = request.args.get('phone', '').strip()
+
+    all_members = Admin.get_all_members()
+    
+
+    # Apply filters
+    filtered_members = []
+    for m in all_members:
+        if username and username not in m['user_name'].lower():
+            continue
+        if user_type and m['user_type'].lower() != user_type:
+            continue
+        if phone and phone not in m['phone_number']:
+            continue
+        filtered_members.append(m)
+
+    return render_template('members.html', members=filtered_members)
 
 @admin_bp.route('/admin_user', methods=['GET', 'POST'])
 def manage_admin_user():
     add_member_form = AddMemberForm()
     edit_member_form = EditMemberForm()
     members = Admin.get_all_members()
+    stats = {
+        "total": len(members),
+        "admins": sum(1 for m in members if m["user_type"] == "admin"),
+        "clients": sum(1 for m in members if m["user_type"] == "client"),
+        "professionals": sum(1 for m in members if m["user_type"] == "professional")
+    }
     return render_template(
         'manage_admin_user.html',
         form=add_member_form,
         edit_form=edit_member_form,
-        members=members
+        members=members, stats=stats
     )
 
 @admin_bp.route('/admin_appoint', methods=['GET', 'POST'])
@@ -64,11 +87,17 @@ def manage_admin_super():
     add_member_form = AddMemberForm()
     edit_member_form = EditMemberForm()
     members = Admin.get_all_members()
+    stats = {
+        "total": len(members),
+        "admins": sum(1 for m in members if m["user_type"] == "admin"),
+        "clients": sum(1 for m in members if m["user_type"] == "client"),
+        "professionals": sum(1 for m in members if m["user_type"] == "professional")
+    }
     return render_template(
         'manage_admin_super.html',
         form=add_member_form,
         edit_form=edit_member_form,
-        members=members
+        members=members, stats=stats
     )
 
 @admin_bp.route('/add_member', methods=['GET', 'POST'])

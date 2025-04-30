@@ -1,22 +1,49 @@
 {% extends "base.html" %}
 
 {% block left_col %}
-<h2>Members</h2>
-{% endblock %}
+<h2 class="members-heading">Members</h2>
+<form method="get" action="{{ url_for('admin_bp.members') }}" id="member-search-form">
+    <input type="text" name="username" placeholder="Search by username">
+    <select name="user_type">
+        <option value="">User types</option>
+        <option value="admin">Admin</option>
+        <option value="client">Client</option>
+        <option value="professional">Professional</option>
+    </select>
+    <input type="number" name="phone" placeholder="phone number">
+    <button type="submit">Search</button>
+</form>
 
+{% endblock %}
 {% block right_col %}
-{% for member in members %}
-<div>
-    <h3>Username: {{ member.user_name }}</h3>
-    <p><strong>Email:</strong> {{ member.email }}</p>
-    <p><strong>Phone:</strong> {{ member.phone_number }}</p>
-    <p><strong>Address:</strong> {{ member.address }}</p>
-    <p><strong>Age:</strong> {{ member.age }}</p>
-    <p><strong>User Type:</strong> {{ member.user_type }}</p>
-    <p><strong>Speciality:</strong> {{ member.speciality }}</p>
-    <p><strong>Access Level:</strong> {{ member.access_level }}</p>
-    <p><strong>Pay Rate:</strong> {{ member.pay_rate }}</p>
-</div>
-<hr>
-{% endfor %}
+<table id="members-table" class="styled-table">
+    <thead>
+        <tr>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Address</th>
+            <th>Age</th>
+            <th>User Type</th>
+            <th>Speciality</th>
+            <th>Access Level</th>
+            <th>Pay Rate</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for member in members %}
+        <tr>
+            <td>{{ member.user_name }}</td>
+            <td>{{ member.email }}</td>
+            <td>{{ member.phone_number }}</td>
+            <td>{{ member.address }}</td>
+            <td>{{ member.age }}</td>
+            <td>{{ member.user_type }}</td>
+            <td>{{ member.speciality }}</td>
+            <td>{{ member.access_level }}</td>
+            <td>{{ member.pay_rate }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
 {% endblock %}
