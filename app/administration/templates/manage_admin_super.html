@@ -2,7 +2,6 @@
 
 {% block left_col %}
 <h2 class="members-heading">Adminastration Super</h2>
-<h2 id="admin-title">Administration User</h2>
 
 <div id="dashboard-stats">
     <h3>Info</h3>
@@ -98,7 +97,7 @@
     <fieldset class="member-form-block">
         <legend>Add Report</legend>
         <h3>Add a Report</h3>
-        <a href="{{ url_for('admin_bp.add_report') }}" class="btn btn-primary">Add Report</a>
+        <a href="{{ url_for('admin_bp.add_report', report_id=1) }}" class="btn btn-primary">Add Report</a>
     </fieldset>
 
     <fieldset class="member-form-block">

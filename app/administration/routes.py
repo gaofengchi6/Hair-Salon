@@ -4,6 +4,8 @@ from . import admin_bp
 from app.user.user import User
 from app.administration.admin import Admin
 from .forms import EditMemberForm, AddMemberForm
+from flask_login import current_user
+
 
 @admin_bp.route('/admin', methods=['GET', 'POST'])
 def admin():
@@ -205,26 +207,27 @@ def delete_member():
 
 @admin_bp.route('/add_appointment', methods=['GET', 'POST'])
 def add_appointment():
-    return redirect(url_for('appoint_bp.appoint'))
+    return redirect(url_for('appoint_bp.appoint_home'))
 
-@admin_bp.route('/edit_appointment/<int:appointment_id>', methods=['GET', 'POST'])
-def edit_appointment(appointment_id):
-    return redirect(url_for('appoint_bp.appoint'))
+@admin_bp.route('/edit_appointment', methods=['GET', 'POST'])
+def edit_appointment():
+    return redirect(url_for('appoint_bp.appoint_home'))
 
-@admin_bp.route('/delete_appointment/<int:appointment_id>', methods=['POST'])
-def delete_appointment(appointment_id):
-    return redirect(url_for('appoint_bp.appoint'))
+@admin_bp.route('/delete_appointment', methods=['GET','POST'])
+def delete_appointment():
+    return redirect(url_for('appoint_bp.appoint_home'))
 
 @admin_bp.route('/add_report', methods=['GET', 'POST'])
 def add_report():
-    return redirect(url_for('report_bp.reports'))
+    return redirect(url_for('report_bp.view_reports'))
 
 @admin_bp.route('/edit_report/<int:report_id>', methods=['GET', 'POST'])
 def edit_report(report_id):
-    return redirect(url_for('report_bp.reports'))
+    
+    return redirect(url_for('report_bp.view_reports', prof_id=report_id))
 
-@admin_bp.route('/delete_report/<int:report_id>', methods=['POST'])
+@admin_bp.route('/delete_report/<int:report_id>', methods=['GET','POST'])
 def delete_report(report_id):
-    return redirect(url_for('report_bp.reports'))
+    return redirect(url_for('report_bp.view_reports', prof_id=report_id))
 
 
