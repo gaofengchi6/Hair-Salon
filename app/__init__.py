@@ -6,13 +6,15 @@ from flask_login import LoginManager
 # from models.database import Database
 def create_app():
     app = Flask(__name__)
+    app.config['SECRET_KEY'] = 'verysecretkey123456'
+    
     # db = Database()
     # db.run_sql_script("models/database.sql")
     app.config.from_object(Config)
     
     #db.run_sql_script('models/database.sql')
     from app.main.routes import main_bp
-    # from app.administration.routes import admin_bp
+    from app.administration.routes import admin_bp
     # from app.api.routes import api_bp
     from app.appointment.routes import appoint_bp
     from app.user.routes import user_bp
@@ -20,7 +22,7 @@ def create_app():
     from app.report.routes import report_bp
     
     app.register_blueprint(main_bp)
-    # app.register_blueprint(admin_bp)
+    app.register_blueprint(admin_bp, url_prefix='/admin_bp')
     # app.register_blueprint(api_bp)
     app.register_blueprint(appoint_bp, url_prefix='/appointment')
     # app.register_blueprint(report_bp)
@@ -43,4 +45,4 @@ def create_app():
     
     
 
-    return app 
+    return app

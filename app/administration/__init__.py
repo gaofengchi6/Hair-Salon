@@ -1,4 +1,3 @@
 from flask import Blueprint
+admin_bp = Blueprint('admin_bp', __name__, template_folder='templates')
 from . import routes 
-admin_bp = Blueprint('administration', __name__, template_folder='templates')
-

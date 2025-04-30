@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block left_col %}
+<h2 class="members-heading">Adminastration Super</h2>
+
+<div id="dashboard-stats">
+    <h3>Info</h3>
+    <ul>
+        <li><strong>Total Members:</strong> {{ stats.total }}</li>
+        <li><strong>Admins:</strong> {{ stats.admins }}</li>
+        <li><strong>Clients:</strong> {{ stats.clients }}</li>
+        <li><strong>Professionals:</strong> {{ stats.professionals }}</li>
+    </ul>
+</div>
+<a href="{{ url_for('admin_bp.members') }}" class="link-btn">View All Members</a>
+
+{% endblock %}
+
+{% block right_col %}
+<div id="member-forms-container">
+
+    <fieldset class="member-form-block">
+        <legend>Add a Member</legend>
+        <form method="post" action="{{ url_for('admin_bp.add_member') }}">
+            {{ form.hidden_tag() }}
+            {{ form.username.label }}<br>
+            {{ form.username(size=30) }}<br>
+            {{ form.password.label }}<br>
+            {{ form.password(size=30) }}<br>
+            {{ form.email.label }}<br>
+            {{ form.email(size=30) }}<br>
+            {{ form.user_type.label }}<br>
+            {{ form.user_type() }}<br>
+            {{ form.phone.label }}<br>
+            {{ form.phone(size=15) }}<br>
+            {{ form.address.label }}<br>
+            {{ form.address(size=50) }}<br>
+            {{ form.age.label }}<br>
+            {{ form.age(size=3) }}<br>
+            {{ form.speciality.label }}<br>
+            {{ form.speciality(size=50) }}<br>
+            {{ form.access_level.label }}<br>
+            {{ form.access_level(size=3) }}<br>
+            {{ form.pay_rate.label }}<br>
+            {{ form.pay_rate(size=10) }}<br>
+            {{ form.submit(value="Add new member") }}
+        </form>
+    </fieldset>
+    <fieldset class="member-form-block">
+        <legend>Edit a Member</legend>
+        <form method="post" action="{{ url_for('admin_bp.edit_member') }}">
+            {{ form.hidden_tag() }}
+            <label for="member">Choose a member:</label>
+            <select name="member" id="member" required>
+                <option value="" disabled selected>Select a member</option>
+                {% for member in members %}
+                    <option value="{{ member.user_name }}">{{ member.user_name }}</option>
+                {% endfor %}
+            </select>
+            <br>
+            <button type="submit" class="btn btn-primary">Edit Member</button>
+        </form>
+    </fieldset>
+    <fieldset class="member-form-block">
+    <!-- Delete Member Form -->
+    <legend>Delete a Member</legend>
+    <form method="post" action="{{ url_for('admin_bp.delete_member') }}">
+        <label for="member">Choose a member:</label>
+        <select name="member" id="member" required>
+            <option value="" disabled selected>Select a member</option>
+            {% for member in members %}
+                <option value="{{ member.user_name }}">{{ member.user_name }}</option>
+            {% endfor %}
+        </select>
+        <br>
+        <button type="submit" class="btn btn-danger">Delete Member</button>
+    </form>
+    </fieldset>
+    <fieldset class="member-form-block">
+        <legend>Add Appointment</legend>
+        <h3>Add an Appointment</h3>
+        <a href="{{ url_for('admin_bp.add_appointment') }}" class="btn btn-primary">Add Appointment</a>
+    </fieldset>
+
+    <fieldset class="member-form-block">
+        <legend>Edit Appointment</legend>
+        <h3>Edit an Appointment</h3>
+        <a href="{{ url_for('admin_bp.edit_appointment', appointment_id=1) }}" class="btn btn-primary">Edit Appointment</a>
+    </fieldset>
+
+    <fieldset class="member-form-block">
+        <legend>Delete Appointment</legend>
+        <h3>Delete an Appointment</h3>
+        <a href="{{ url_for('admin_bp.delete_appointment', appointment_id=1) }}" class="btn btn-danger">Delete Appointment</a>
+    </fieldset>
+
+    <fieldset class="member-form-block">
+        <legend>Add Report</legend>
+        <h3>Add a Report</h3>
+        <a href="{{ url_for('admin_bp.add_report', report_id=1) }}" class="btn btn-primary">Add Report</a>
+    </fieldset>
+
+    <fieldset class="member-form-block">
+        <legend>Edit Report</legend>
+        <h3>Edit a Report</h3>
+        <a href="{{ url_for('admin_bp.edit_report', report_id=1) }}" class="btn btn-primary">Edit Report</a>
+    </fieldset>
+
+    <fieldset class="member-form-block">
+        <legend>Delete Report</legend>
+        <h3>Delete a Report</h3>
+        <a href="{{ url_for('admin_bp.delete_report', report_id=1) }}" class="btn btn-danger">Delete Report</a>
+    </fieldset>
+</div>
+
+{% endblock %}
