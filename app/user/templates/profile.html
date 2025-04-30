@@ -2,6 +2,21 @@
 
 {% block title %}Profile - Hair Salon{% endblock %}
 
+{% block left_col %}
+<h2>Profile Information</h2>
+<p><strong>Username:</strong> {{ current_user.user_name }}</p>
+<p><strong>Email:</strong> {{ current_user.email }}</p>
+<p><strong>Phone Number:</strong> {{ current_user.phone_number }}</p>
+<p><strong>Address:</strong> {{ current_user.address }}</p>
+<p><strong>Age:</strong> {{ current_user.age }}</p>
+<p><strong>Profile Image:</strong> <img src="{{ url_for('static', filename='profile_images/' + current_user.user_image) }}" alt="Profile Image" width="100"></p>
+
+{% if current_user.user_type == 'professional' %}
+<p><strong>Specialty:</strong> {{ current_user.speciality }}</p>
+<p><strong>Pay Rate:</strong> ${{ current_user.pay_rate }}</p>
+{% endif %}
+{% endblock %}
+
 {% block right_col %}
 <h2>Update Profile</h2>
 <form method="POST" enctype="multipart/form-data">
@@ -12,4 +27,6 @@
     <p>{{ form.user_image.label }}<br>{{ form.user_image }}</p>
     <p>{{ form.submit }}</p>
 </form>
+<p><a href="{{ url_for('user_bp.change_password') }}">Change Password</a></p>
+
 {% endblock %}

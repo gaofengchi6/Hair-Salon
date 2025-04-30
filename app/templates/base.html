@@ -25,16 +25,17 @@
 
                 {% endif %}
                 <nav>
-                    <div class="flash-messages">
-                        {% with messages = get_flashed_messages() %}
-                        {% if messages %}
-                        {% for message in messages %}
-                        <p>{{ message }}</p>
-                        {% endfor %}
+                <div class="flash-messages">
+                    {% with messages = get_flashed_messages() %}
 
-                        {% endif %}
-                        {% endwith %}
-                    </div>
+                    {% if messages %}
+                    {% for message in messages %}
+                    <p>{{ message }}</p>
+                    {% endfor %}
+
+                    {% endif %}
+                    {% endwith %}
+                </div>
         </div>
     </header>
     <main>

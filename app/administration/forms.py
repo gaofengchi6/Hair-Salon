@@ -32,3 +32,4 @@ class MemberForm(FlaskForm):
     username = StringField('Username', validators=[DataRequired()])
     member_type = SelectField('Type', choices=[('client', 'Client'), ('professional', 'Professional'), ('admin', 'Admin')])
     submit = SubmitField('Save Member')
+

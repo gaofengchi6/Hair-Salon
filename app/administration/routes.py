@@ -1,3 +1,4 @@
+
 from flask import Blueprint, render_template, redirect, url_for, flash, request
 from models.database import db
 from . import admin_bp
@@ -229,5 +230,6 @@ def edit_report(report_id):
 @admin_bp.route('/delete_report/<int:report_id>', methods=['GET','POST'])
 def delete_report(report_id):
     return redirect(url_for('report_bp.view_reports', prof_id=report_id))
+
 
 

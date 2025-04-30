@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Generate Code{% endblock %}
+
+{% block right_col %}
+<h2>Generate Invite Code</h2>
+<form method="POST">
+    {{ form.hidden_tag() }}
+    {{ form.speciality.label }} {{ form.speciality() }}
+    {{ form.max_uses.label }} {{ form.max_uses() }}
+    {{ form.submit() }}
+</form>
+{% endblock %}
+
