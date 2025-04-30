@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block left_col %}
+<h2>Reports for {{ prof_name }}</h2>
+{% endblock %}
+
+{% block right_col %}
+<div class="right-container">
+    <div class="scroll">
+        {% for report in reports %}
+        <div class="report-block">
+            {% set writer = writers[report.report_id] %}
+            {% if writer %}
+            <p>[{{ writer.user_type }}: {{ writer.user_name }}]</p>
+            {% endif %}
+            <div class="report">
+                <span class="text">{{ report.report_message }}</span>
+            </div>
+            <div class="options">
+                {% if current_user.is_authenticated and report.writer_id == current_user.id %}
+                <a href="{{ url_for('report_bp.delete_report', prof_id=prof_id, report_id=report.report_id) }}"
+                    onclick="return confirm('Are you sure you want to delete this report?');">
+                    delete
+                </a>
+                <a href="{{ url_for('report_bp.modify_report', prof_id=prof_id, report_id=report.report_id)}}">
+                    modify
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <p>No reports yet.</p>
+        {% endfor %}
+    </div>
+
+    {% if form %}
+    <section class="form">
+        <fieldset>
+            <legend>{{ 'Modify Report' if form_mode == 'modify' else 'Add New Report' }}</legend>
+            <div class="form-container">
+                <form method="POST" action="{% if form_mode == 'modify' %}
+                                                {{ url_for('report_bp.modify_report', prof_id=prof_id, report_id=edit_report_id) }}
+                                            {% else %}
+                                                {{ url_for('report_bp.add_report', prof_id=prof_id) }}
+                                            {% endif %}">
+                    {{ form.hidden_tag() }}
+                    <div class="form-group">
+                        {{form.report_message(class="form-field-message", placeholder="write report here... ")}}
+                    </div>
+                    <div class="form-group">
+                        {{ form.submit(class="button-report") }}
+                    </div>
+                </form>
+            </div>
+        </fieldset>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
