@@ -4,12 +4,7 @@ from . import admin_bp
 from app.user.user import User
 from app.administration.admin import Admin
 from .forms import EditMemberForm, AddMemberForm
-"""
-from app.appointment.appointment import Appointment
-from app.appointment.forms import appt_forms, modify_appt
-from app.report.report import Report
-from app.report.forms import AddReportForm, ModifyReportForm
-"""
+
 @admin_bp.route('/admin', methods=['GET', 'POST'])
 def admin():
     user_id = Admin.get_id() 
@@ -207,7 +202,7 @@ def delete_member():
     else:
         flash('Failed to delete member.', 'danger')
     return redirect(url_for('admin_bp.manage_admin_user'))
-"""
+
 @admin_bp.route('/add_appointment', methods=['GET', 'POST'])
 def add_appointment():
     return redirect(url_for('appoint_bp.appoint'))
@@ -231,5 +226,5 @@ def edit_report(report_id):
 @admin_bp.route('/delete_report/<int:report_id>', methods=['POST'])
 def delete_report(report_id):
     return redirect(url_for('report_bp.reports'))
-"""
+
 
