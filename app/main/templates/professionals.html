@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block left_col %}
+<h2>Professionals page</h2>
+<p>our experts...</p>
+{% endblock %}
+
+{% block right_col %}
+<div class="scroll">
+    {% for p in profs %}
+    <div class="prof-block">
+        <div class="info">
+            <img src="{{ p.user_image }}" alt="profile picture of professional">
+            <p>ID: {{ p.id }}</p>
+        </div>
+        <div class="speciality">
+            <h3>{{ p.user_name }}</h3>
+            <p>{{ p.speciality }}</p>
+            <a href="{{ url_for('report_bp.add_report', prof_id=p.id)}}" class="button-link">view reports</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

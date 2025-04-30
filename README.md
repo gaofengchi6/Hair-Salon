@@ -12,6 +12,12 @@ member users are:
     Admin_Appoint: manages appointment and their reports
     Admin_super: manages all the user
 
+reports are made for a professional:
+    clients can make a report if they have an appointment with professional
+    clients can make multiple reports for a professional
+    a professional can respond to the reports
+    clients can see all reports made for a professional
+
 ## Project status
 ongoing tasks (milestone 1):
     setting up the files and branches
