@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Appointments{% endblock %}
+
+{% block left_col %}
+    <section id="manage_appt">
+        <!-- changes to either create appointment or modify appoinment -->
+        <form action="{{url_for('appoint_bp.appoint_home')}}" method="POST">
+            {{ appt_form.hidden_tag() }}
+            <fieldset id="top_left_form">
+                <legend>**{{user_action}}</legend>
+                <section class="appt_form_row">
+                    {{ appt_form.status.label }}
+                    {% if appt_form.status.errors %}
+                        <div class="appt_err">
+                            {% for err in appt_form.status.errors %}
+                                <span>
+                                    {{err}}
+                                </span>
+                            {% endfor %}
+                        </div>
+                        
+                    {% endif %}
+                    {{ appt_form.status(class="form_field")}}
+                </section>
+
+                <section class="appt_form_row">
+                    {{ appt_form.venue.label }}
+                    {% if appt_form.venue.errors %}
+                        <div class="appt_err">
+                            {% for err in appt_form.venue.errors %}
+                                <span>
+                                    {{err}}
+                                </span>
+                            {% endfor %}
+                        </div>
+                        
+                    {% endif %}
+                    {{ appt_form.venue(class="form_field")}}
+                </section>
+
+                <section class="appt_form_row">
+                    {{ appt_form.appt_date.label }}
+                    {% if appt_form.appt_date.errors %}
+                        <div class="appt_err">
+                            {% for err in appt_form.appt_date.errors %}
+                                <span>
+                                    {{err}}
+                                </span>
+                            {% endfor %}
+                        </div>
+                        
+                    {% endif %}
+                    {{ appt_form.appt_date(class="form_field")}}
+                </section>
+
+                <section class="appt_form_row">
+                    {{ appt_form.slots.label }}
+                    {% if appt_form.slots.errors %}
+                        <div class="appt_err">
+                            {% for err in appt_form.slots.errors %}
+                                <span>
+                                    {{err}}
+                                </span>
+                            {% endfor %}
+                        </div>
+                        
+                    {% endif %}
+                    {{ appt_form.slots(class="form_field")}}
+                </section>
+
+                <section class="appt_form_row">
+                    {{ appt_form.attendee.label }}
+                    {% if appt_form.attendee.errors %}
+                        <div class="appt_err">
+                            {% for err in appt_form.attendee.errors %}
+                                <span>
+                                    {{err}}
+                                </span>
+                            {% endfor %}
+                        </div>
+                        
+                    {% endif %}
+                    {{ appt_form.attendee(class="form_field")}}
+                </section>
+
+                <section class="appt_form_row">
+                    {{ appt_form.service_name.label }}
+                    {% if appt_form.service_name.errors %}
+                        <div class="appt_err">
+                            {% for err in appt_form.service_name.errors %}
+                                <span>
+                                    {{err}}
+                                </span>
+                            {% endfor %}
+                        </div>
+                        
+                    {% endif %}
+                    {{appt_form.service_name(class="form_field")}}
+                </section>
+
+                <section class="appt_form_row">
+                    {{ appt_form.duration.label }}
+                    {% if appt_form.duration.errors %}
+                        <div class="appt_err">
+                            {% for err in appt_form.duration.errors %}
+                                <span>
+                                    {{err}}
+                                </span>
+                            {% endfor %}
+                        </div>
+                        
+                    {% endif %}
+                    {{appt_form.duration(placeholder="enter service duration" , class="form_field")}}
+                </section>
+
+                <section class="appt_form_row">
+                    {{ appt_form.price.label }}
+                    {% if appt_form.price.errors %}
+                        <div class="appt_err">
+                            {% for err in appt_form.price.errors %}
+                                <span>
+                                    {{err}}
+                                </span>
+                            {% endfor %}
+                        </div>
+                        
+                    {% endif %}
+                    {{appt_form.price(placeholder="enter service price" , class="form_field")}}
+                </section>
+                <!-- display block and another for modify appt? -->
+                <section class="appt_form_row">
+                    {{appt_form.submit(class="form_button")}}
+                </section>
+            </fieldset>
+        </form>
+            <section id="bottom_left_form" >
+                <section id="appt_details" display="none">
+                    <h2>APPOINTMENT DETAILS</h2>
+                    <section class="appt_details">
+                        {{appt_obj | safe}}
+                    </section>
+                    
+                </section>
+
+                <section id="default_details_section">
+                    <p>This is to show the appt details</p>
+                    <p>click an appointment to see more info about that appointment</p>
+                </section>
+                
+            </section>
+    </section>
+{% endblock %}
+
+{% block right_col %}
+    <h2>LIST ALL APPOINTMENTS : {{nber_appt[0]}}</h2>
+    <!-- should create appt_sort form -->
+    <section id="appt_filter">
+        <form method="POST" action="{{ url_for('appoint_bp.appoint_home') }}">
+            {{ appt_form.hidden_tag() }}
+            
+            <div>
+              {{ appt_form.filter.label }}
+              {{ appt_form.filter }}
+            </div>
+            
+            <div>
+              {{ appt_form.sort.label }}
+              {{ appt_form.sort }}
+            </div>
+            
+            <input type="submit" value="Apply filter">
+        </form>
+    </section>
+
+    <section id="appt_lists">
+        {% for appt in appointments %}
+            <section class="appt_preview">
+                <p>Appointment ID: {{appt[0]}}</p>
+                <p>Customer: {{appt[8]}}</p>
+                <p>Professional: {{appt[9]}}</p>
+                <p>Date: {{appt[3]}}</p>
+                <p>Slot: {{appt[4]}}</p>
+                <p>Status: {{appt[1]}}</p>
+
+                <p><a href="{{url_for('appoint_bp.show_appt_details', appt_id=appt[0])}}">show details</a></p>
+                <p><a href="{{url_for('appoint_bp.modify_appoint', appt_id=appt[0])}}">MODIFY</a></p>
+                <P><a href="{{url_for('appoint_bp.delete_appt', appt_id=appt[0])}}">DELETE</a></P>
+            </section>
+        {% endfor %}
+    </section>
+{% endblock %}

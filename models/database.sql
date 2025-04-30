@@ -83,12 +83,11 @@ CREATE TABLE salon_appointment (
     provider_id INTEGER NOT NULL,
     consumer_name VARCHAR(15) NOT NULL,
     provider_name VARCHAR(15) NOT NULL,
-    nber_services SMALLINT DEFAULT 1,
-    
-    user_update_intitiator INTEGER,
-    user_cancel_intitiator INTEGER,
-    consumer_report VARCHAR(500),
-    provider_report VARCHAR(500),
+    service_duration SMALLINT DEFAULT 1,
+    price INTEGER DEFAULT 0,
+    service_name text default 'hair wash',
+   
+
 
     FOREIGN KEY (consumer_id) REFERENCES salon_user(user_id),
     FOREIGN KEY (provider_id) REFERENCES salon_user(user_id)
