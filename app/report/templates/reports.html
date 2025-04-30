@@ -11,7 +11,7 @@
         <div class="report-block">
             {% set writer = writers[report.report_id] %}
             {% if writer %}
-            <p>{{ writer.user_type }}: {{ writer.user_name }}</p>
+            <p>[{{ writer.user_type }}: {{ writer.user_name }}]</p>
             {% endif %}
             <div class="report">
                 <span class="text">{{ report.report_message }}</span>
