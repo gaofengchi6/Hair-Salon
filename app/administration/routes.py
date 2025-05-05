@@ -5,34 +5,29 @@ from . import admin_bp
 from app.user.user import User
 from app.administration.admin import Admin
 from .forms import EditMemberForm, AddMemberForm
-from flask_login import current_user
+from flask_login import current_user, login_required
 
 
 @admin_bp.route('/admin', methods=['GET', 'POST'])
+@login_required
 def admin():
-    user_id = Admin.get_id() 
-    user_info = Admin.get_user_info(user_id) 
-    if not user_info:
-        flash('User not found.', 'danger')
+    if not current_user.is_authenticated:
+        flash('You must be logged in.', 'danger')
         return redirect(url_for('user_bp.login'))
 
-    user_type = user_info['user_type']
-    access_level = user_info['access_level']
+    if current_user.user_type != 'admin':
+        flash('Access restricted to administrators.', 'danger')
+        return redirect(url_for('user_bp.login'))
 
-    if user_type == 'admin':
-        if access_level == 2:
-            return redirect(url_for('admin_bp.manage_admin_user'))
-        elif access_level == 3:
-            return redirect(url_for('admin_bp.manage_admin_appoint'))
-        elif access_level == 4:
-            return redirect(url_for('admin_bp.manage_admin_super'))
-        else:
-            flash('Unknown admin access level.', 'danger')
-            return redirect(url_for('user_bp.login'))
-    elif user_type in ['client', 'professional']:
-        return redirect(url_for('admin_bp.members'))
+    # Route based on access level
+    if current_user.access_level == 2:
+        return redirect(url_for('admin_bp.manage_admin_user'))
+    elif current_user.access_level == 3:
+        return redirect(url_for('admin_bp.manage_admin_appoint'))
+    elif current_user.access_level == 4:
+        return redirect(url_for('admin_bp.manage_admin_super'))
     else:
-        flash('Unknown user type.', 'danger')
+        flash('Unknown admin access level.', 'danger')
         return redirect(url_for('user_bp.login'))
 
 @admin_bp.route('/members', methods=['GET'])

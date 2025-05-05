@@ -1,28 +1,37 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
 html, body {
     height: 100%;
     margin: 0;
     display: flex;
     flex-direction: column;
+    font-family: "Inter", sans-serif;
+    font-optical-sizing: auto;
+    /* font-weight: <weight>; */
+    font-style: normal;
 }
 
 header {
-    background-color: #1aa166;
+    /* background-color: #1aa166; */
     color: white;
-    padding: 10px;
-    display: flex;
+    padding: 2em;
+    /* display: flex; */
     align-items: center;
     flex: 1;
+    background-color: #9370db;
 }
 
 nav a {
     margin: 0 10px;
     color: white;
     text-decoration: none;
+    font-weight: bold;
 }
-nav {
 
+nav {
+    
     display: flex;
-    justify-content: space-around;
+    justify-content: space-evenly;
+    
 }
 main {
     flex: 11;
@@ -501,7 +510,7 @@ fieldset {
     margin-top: 5px;
 }
 
-#appt_details {
+#appt_details, #open_hours {
     background: white;
     padding: 25px;
     border-radius: 12px;
@@ -606,4 +615,8 @@ fieldset {
     background: #7b68ee; /* Slightly darker purple */
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(147, 112, 219, 0.3); /* Subtle shadow */
+}
+
+#open_hours {
+    text-align: center;
 }
