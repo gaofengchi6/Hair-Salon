@@ -4,9 +4,15 @@ from config import Config
 from models.database import db
 from flask_login import LoginManager
 from models.database import Database
+from flask_jwt_extended import JWTManager
+
 def create_app():
     app = Flask(__name__)
     app.config['SECRET_KEY'] = 'verysecretkey123456'
+    app.config['JWT_SECRET_KEY'] = "JWT_SECRET_KEY"
+
+    jwt = JWTManager(app)
+
     
     app.config.from_object(Config)
     
