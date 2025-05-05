@@ -49,20 +49,19 @@ def register():
             flash("Registration failed. Username or email might already exist.", "danger")
 
     return render_template('register.html', form=form)
-
-
-
-
-
-
-
+def is_user_blocked(user):
+    return getattr(user, 'access_level', 1) == 0
 # Login
 @user_bp.route('/login', methods=['GET', 'POST'])
 def login():
     form = LoginForm()
     if form.validate_on_submit():
         user = User.get_by_username(form.user_name.data)
+        
         if user and user.check_password(form.password.data):
+            if is_user_blocked(user):
+                flash("Your account has been blocked. Contact an administrator.", "danger")
+                return redirect(url_for('user_bp.login'))
             login_user(user)
             flash("Logged in successfully!", "success")
             log_user_action(user.id, "Logged in")

@@ -277,3 +277,20 @@ def view_warnings(user_id):
     warnings = Admin.get_user_warnings(user_id)
     print("Warnings passed to template:", warnings)
     return render_template('warnings.html', warnings=warnings)
+
+@admin_bp.route('/block_member', methods=['GET', 'POST'])
+def block_member():
+    user_id = request.form.get('user_id')
+    if user_id:
+        with db.get_cursor() as cursor:
+            cursor.execute("""
+                UPDATE salon_user
+                SET access_level = 0
+                WHERE user_id = %s
+            """, (user_id,))
+            db.db_conn().commit()
+        flash('Member blocked successfully.', 'success')
+    else:
+        flash('No member selected.', 'danger')
+
+    return redirect(url_for('admin_bp.admin'))
