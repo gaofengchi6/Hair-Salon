@@ -6,9 +6,34 @@ class RegistrationForm(FlaskForm):
     user_name = StringField('Username', validators=[DataRequired(), Length(min=2, max=15)])
     email = StringField('Email', validators=[DataRequired(), Email()])
     password = PasswordField('Password', validators=[DataRequired()])
+    age = IntegerField('Age', validators=[Optional(), NumberRange(min=18, max=100, message="Age must be between 18 and 100.")])
     user_type = SelectField('User Type', choices=[('client', 'Client'), ('professional', 'Professional')])
-    invite_code = StringField('Invite Code', validators=[Optional()])  # Optional for non-professionals
+    
+ 
+    address = StringField('Address', validators=[Optional()])
+    phone_number = StringField('Phone Number', validators=[Optional()])
+    invite_code = StringField('Invite Code', validators=[Optional()])
+    
     submit = SubmitField('Sign Up')
+
+    def validate(self, **kwargs):
+        if not super().validate(**kwargs):
+            return False
+
+        if self.user_type.data == 'professional':
+            missing = []
+            if not self.age.data:
+                self.age.errors.append("Age is required for professionals.")
+                missing.append("age")
+            if not self.address.data:
+                self.address.errors.append("Address is required for professionals.")
+                missing.append("address")
+            if not self.phone_number.data:
+                self.phone_number.errors.append("Phone number is required for professionals.")
+                missing.append("phone")
+            return len(missing) == 0
+        return True
+
 
 class LoginForm(FlaskForm):
     user_name = StringField('Username', validators=[DataRequired()])
@@ -19,8 +44,10 @@ class ProfileUpdateForm(FlaskForm):
     email = StringField('Email', validators=[DataRequired(), Email()])
     phone_number = StringField('Phone Number', validators=[Length(max=15)])
     address = StringField('Address', validators=[Length(max=30)])
+    age = IntegerField('Age', validators=[NumberRange(min=16, max=100)])
     user_image = FileField('Update Profile Picture')  
     submit = SubmitField('Update Profile')
+
     
 class CreateInviteForm(FlaskForm):
     speciality = SelectField(
@@ -43,3 +70,7 @@ class ChangePasswordForm(FlaskForm):
         EqualTo('new_password', message='Passwords must match.')
     ])
     submit = SubmitField('Change Password')
+    
+class ActivationForm(FlaskForm):
+        invite_code = StringField('Enter Activation Code', validators=[DataRequired()])
+        submit = SubmitField('Activate')

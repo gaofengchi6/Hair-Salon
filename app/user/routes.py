@@ -1,7 +1,7 @@
 from flask import render_template, redirect, url_for, flash, request, current_app
 from flask_login import login_user, logout_user, login_required, current_user
 from . import user_bp
-from .forms import RegistrationForm, LoginForm, ProfileUpdateForm, CreateInviteForm, ChangePasswordForm
+from .forms import RegistrationForm, LoginForm, ProfileUpdateForm, CreateInviteForm, ChangePasswordForm, ActivationForm
 from .user import User  
 from .invite import InviteCode
 from models.database import db
@@ -9,6 +9,7 @@ import secrets
 import os
 from werkzeug.utils import secure_filename
 import bcrypt
+
 
 
 def allowed_file(filename):
@@ -37,7 +38,10 @@ def register():
             password=form.password.data,
             email=form.email.data,
             user_type=form.user_type.data,
-            invite_code=form.invite_code.data.strip()
+            invite_code=form.invite_code.data.strip(),
+            address=form.address.data,
+            phone_number=form.phone_number.data,
+            age=form.age.data
         )
 
         if user:
@@ -47,9 +51,6 @@ def register():
             flash("Registration failed. Username or email might already exist.", "danger")
 
     return render_template('register.html', form=form)
-
-
-
 
 
 
@@ -86,12 +87,7 @@ def logout():
 @login_required
 def profile():
     form = ProfileUpdateForm()
-    if request.method == 'GET':
-        form.email.data = current_user.email
-        form.phone_number.data = current_user.phone_number
-        form.address.data = current_user.address
-        form.user_image.data = current_user.user_image or 'default-user.png'
-    elif form.validate_on_submit():
+    if form.validate_on_submit():
         try:
             if form.user_image.data:
                 file = form.user_image.data
@@ -113,16 +109,28 @@ def profile():
             with db.get_cursor() as cursor:
                 cursor.execute("""
                     UPDATE salon_user
-                    SET email = %s, phone_number = %s, address = %s, user_image = %s
+                    SET email = %s, phone_number = %s, address = %s, user_image = %s, age = %s
                     WHERE user_id = %s
-                """, (form.email.data, form.phone_number.data, form.address.data, current_user.user_image, current_user.id))
+                """, (form.email.data, form.phone_number.data, form.address.data,
+                    current_user.user_image, form.age.data, current_user.id))
+
                 db.db_conn().commit()
 
             flash("Profile updated successfully", "success")
             log_user_action(current_user.id, "Updated profile")
+            return redirect(url_for('user_bp.profile'))
         except Exception as e:
             print("Profile update error:", e)
             flash("An error occurred updating your profile.", "danger")
+    else:
+        
+        if request.method == 'GET':
+            form.email.data = current_user.email
+            form.phone_number.data = current_user.phone_number
+            form.address.data = current_user.address
+            form.age.data = current_user.age
+            form.user_image.data = current_user.user_image or 'default-user.png'
+    
     return render_template('profile.html', form=form)
 
 
@@ -208,3 +216,34 @@ def user_logs():
     return render_template('user_logs.html', logs=logs)
 
 
+@user_bp.route('/activate', methods=['GET', 'POST'])
+@login_required
+def activate_professional():
+    if current_user.user_type != 'professional' or current_user.active:
+        return redirect(url_for('user_bp.profile'))
+
+    form = ActivationForm()
+    if form.validate_on_submit():
+        code = form.invite_code.data.strip()
+        if InviteCode.verify_code(code):
+            new_speciality = InviteCode.get_speciality(code)
+
+            pay_rate = 15.75
+            if new_speciality == 'manager':
+                pay_rate = 25.00
+
+            with db.get_cursor() as cursor:
+                cursor.execute("""
+                    UPDATE salon_user
+                    SET active = TRUE, speciality = %s, pay_rate = %s
+                    WHERE user_id = %s
+                """, (new_speciality,  pay_rate, current_user.id))
+                db.db_conn().commit()
+
+            InviteCode.use_code(code)
+            flash("Account activated successfully!", "success")
+            return redirect(url_for('user_bp.profile'))
+        else:
+            flash("Invalid code", "danger")
+
+    return render_template('activate.html', form=form)
