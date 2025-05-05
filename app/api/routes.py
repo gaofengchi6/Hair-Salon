@@ -1,4 +1,4 @@
-from flask import jsonify, request
+from flask import jsonify, request, render_template
 from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identity
 from . import api_bp
 from models.database import db
@@ -108,3 +108,6 @@ def delete_appointment(appt_id):
     db.delete_record("salon_appointment", appt_id)
     return jsonify({"msg": "Appointment deleted successfully"}), 200
 
+@api_bp.route('/docs')
+def docs():
+    return render_template('api_hs.html')

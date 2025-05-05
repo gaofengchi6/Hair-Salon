@@ -462,3 +462,39 @@ fieldset {
     margin: 10px 0;
     font-size: 1.1em;
 }
+
+/* Styling for the 'endpoint' class */
+.endpoint {
+    background: rgba(147, 112, 219, 0.1); /* Light purple background */
+    border: 1px solid rgba(147, 112, 219, 0.3); /* Subtle purple border */
+    border-radius: 10px; /* Rounded corners */
+    padding: 20px; /* Inner spacing */
+    margin-bottom: 20px; /* Space between sections */
+    box-shadow: 0 4px 8px rgba(147, 112, 219, 0.2); /* Soft shadow */
+    transition: all 0.3s ease; /* Smooth hover effect */
+}
+
+/* Hover effect for 'endpoint' */
+.endpoint:hover {
+    background: rgba(147, 112, 219, 0.2); /* Slightly darker purple on hover */
+    transform: translateY(-5px); /* Lift effect */
+    box-shadow: 0 8px 16px rgba(147, 112, 219, 0.3); /* Enhanced shadow on hover */
+}
+
+/* Styling for the 'sample-data' class */
+.sample-data {
+    background: rgba(255, 183, 194, 0.3); /* Light pink background */
+    border: 1px solid rgba(255, 182, 193, 0.3); /* Pink border */
+    border-radius: 8px; /* Rounded corners */
+    padding: 15px; /* Inner spacing */
+    margin-top: 15px; /* Space above */
+    box-shadow: 0 4px 8px rgba(255, 182, 193, 0.2); /* Soft pink shadow */
+    transition: all 0.3s ease; /* Smooth hover effect */
+}
+
+/* Hover effect for 'sample-data' */
+.sample-data:hover {
+    background: rgba(255, 182, 193, 0.2); /* Slightly darker pink on hover */
+    transform: translateY(-5px); /* Lift effect */
+    box-shadow: 0 8px 16px rgba(255, 182, 193, 0.3); /* Enhanced shadow on hover */
+}
