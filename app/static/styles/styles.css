@@ -179,7 +179,7 @@ footer {
 #dashboard-stats h3 {
     margin-bottom: 10px;
     font-size: 1.1rem;
-    color: white;
+    color: black;
 }
 #dashboard-stats ul {
     list-style: none;
@@ -188,7 +188,7 @@ footer {
 #dashboard-stats li {
     margin-bottom: 8px;
     font-size: 0.95rem;
-    color: white;
+    color: black;
 }
 .link-btn {
     display: inline-block;

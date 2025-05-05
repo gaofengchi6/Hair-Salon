@@ -102,3 +102,17 @@ class Admin:
         except Exception as e:
             print(f"Error updating member: {e}")
             return False
+    
+    def add_user_warning(user_id, warning_message, issued_by):
+        qry = '''INSERT INTO user_warning (user_id, warning_message, issued_by)
+                VALUES (%s, %s, %s)'''
+        curr = db.get_cursor()
+        curr.execute(qry, (user_id, warning_message, issued_by))
+    def get_user_warnings(user_id):
+        qry = '''SELECT warning_message, warning_date FROM user_warning
+                WHERE user_id = %s ORDER BY warning_date DESC'''
+        curr = db.get_cursor()
+        curr.execute(qry, (user_id,))
+        return curr.fetchall()
+
+

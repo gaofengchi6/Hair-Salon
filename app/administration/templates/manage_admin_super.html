@@ -110,6 +110,23 @@
             </fieldset>
         </div>            
     </div>
+    <fieldset class="member-form-block">
+        <legend>Warn a Member</legend>
+        <form method="POST" action="{{ url_for('admin_bp.warn_member') }}">
+            {{ warn_form.hidden_tag() }}
+    
+            <label for="user_id">Choose a member:</label>
+            <select name="user_id" id="user_id" required>
+                <option value="" disabled selected>Select a member</option>
+                {% for member in members %}
+                    <option value="{{ member.user_id }}">{{ member.user_name }}</option>
+                {% endfor %}
+            </select>
+
+            {{ warn_form.warning_message.label }}
+            {{ warn_form.warning_message(rows=4, cols=40) }}
+            {{ warn_form.submit(class="btn btn-warning", value="Warn") }}
+    </fieldset>
 </div>
 
 {% endblock %}

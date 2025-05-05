@@ -4,8 +4,9 @@ from models.database import db
 from . import admin_bp
 from app.user.user import User
 from app.administration.admin import Admin
-from .forms import EditMemberForm, AddMemberForm
+from .forms import EditMemberForm, AddMemberForm, WarnForm
 from flask_login import current_user, login_required
+
 
 
 @admin_bp.route('/admin', methods=['GET', 'POST'])
@@ -56,6 +57,7 @@ def members():
 def manage_admin_user():
     add_member_form = AddMemberForm()
     edit_member_form = EditMemberForm()
+    warn_form = WarnForm() 
     members = Admin.get_all_members()
     stats = {
         "total": len(members),
@@ -67,7 +69,7 @@ def manage_admin_user():
         'manage_admin_user.html',
         form=add_member_form,
         edit_form=edit_member_form,
-        members=members, stats=stats
+        members=members, stats=stats, warn_form=warn_form
     )
 
 @admin_bp.route('/admin_appoint', methods=['GET', 'POST'])
@@ -79,6 +81,7 @@ def manage_admin_appoint():
 def manage_admin_super():
     add_member_form = AddMemberForm()
     edit_member_form = EditMemberForm()
+    warn_form = WarnForm() 
     members = Admin.get_all_members()
     stats = {
         "total": len(members),
@@ -90,7 +93,7 @@ def manage_admin_super():
         'manage_admin_super.html',
         form=add_member_form,
         edit_form=edit_member_form,
-        members=members, stats=stats
+        members=members, stats=stats, warn_form=warn_form
     )
 
 @admin_bp.route('/add_member', methods=['GET', 'POST'])
@@ -215,16 +218,57 @@ def delete_appointment():
 
 @admin_bp.route('/add_report', methods=['GET', 'POST'])
 def add_report():
-    return redirect(url_for('report_bp.view_reports'))
+    if not current_user.is_authenticated:
+        flash("You must be logged in to view this page.", "danger")
+        return redirect(url_for('user_bp.login'))
+
+    prof_id = current_user.id 
+    return redirect(url_for('report_bp.view_reports', prof_id=prof_id))
+
 
 @admin_bp.route('/edit_report/<int:report_id>', methods=['GET', 'POST'])
 def edit_report(report_id):
-    
-    return redirect(url_for('report_bp.view_reports', prof_id=report_id))
+    report = db.get_report_by_id(report_id)
+    if not report:
+        flash("Report not found.", "danger")
+        return redirect(url_for('admin_bp.members'))
 
-@admin_bp.route('/delete_report/<int:report_id>', methods=['GET','POST'])
+    appt = db.get_appointment_id(report.appointment_id)
+    if not appt:
+        flash("Appointment not found for this report.", "danger")
+        return redirect(url_for('admin_bp.members'))
+
+    return redirect(url_for('report_bp.modify_report', prof_id=appt['professional_id'], report_id=report_id))
+
+
+@admin_bp.route('/delete_report/<int:report_id>', methods=['GET', 'POST'])
 def delete_report(report_id):
-    return redirect(url_for('report_bp.view_reports', prof_id=report_id))
+    report = db.get_report_by_id(report_id)
+    if not report:
+        flash("Report not found.", "danger")
+        return redirect(url_for('admin_bp.members'))
 
+    appt = db.get_appointment_id(report.appointment_id)
+    if not appt:
+        flash("Appointment not found for this report.", "danger")
+        return redirect(url_for('admin_bp.members'))
 
+    return redirect(url_for('report_bp.delete_report', prof_id=appt['professional_id'], report_id=report_id))
+@admin_bp.route('/warn_member', methods=['POST'])
+@login_required
+def warn_member():
+    form = WarnForm()
+    user_id = request.form.get('user_id')
 
+    if form.validate_on_submit() and user_id:
+        Admin.add_user_warning(user_id, form.warning_message.data, current_user.id)
+        flash('Warning issued successfully.', 'success')
+    else:
+        flash('Please select a member and enter a warning message.', 'danger')
+
+    return redirect(url_for('admin_bp.members'))
+
+@admin_bp.route('/view_warnings/<int:user_id>', methods=['GET', 'POST'])
+def view_warnings(user_id):
+    warnings = Admin.get_user_warnings(user_id)
+    return render_template('view_warnings.html', warnings=warnings)

@@ -11,6 +11,21 @@
 <p><strong>Age:</strong> {{ current_user.age }}</p>
 <p><strong>Profile Image:</strong> <img src="{{ url_for('static', filename='profile_images/' + current_user.user_image) }}" alt="Profile Image" width="100"></p>
 
+<div class="warnings-container">
+    <h3>Warnings:</h3>
+    {% if warnings %}
+        <ul class="list-group">
+            {% for warning in warnings %}
+                <li class="list-group-item">
+                    <strong>Date:</strong> {{ warning.warning_date.strftime('%Y-%m-%d') }}<br>
+                    <strong>Message:</strong> {{ warning.warning_message }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No warnings have been issued for this user.</p>
+    {% endif %}
+</div>
 {% if current_user.user_type == 'professional' %}
 <p><strong>Specialty:</strong> {{ current_user.speciality }}</p>
 <p><strong>Pay Rate:</strong> ${{ current_user.pay_rate }}</p>
