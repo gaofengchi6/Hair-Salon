@@ -190,6 +190,33 @@ footer {
     font-size: 0.95rem;
     color: black;
 }
+#warn {
+    border: 2px solid #ccc;
+    padding: 10px;
+    width: fit-content;
+    border-radius: 5px;
+    background-color: #f9f9f9;
+}
+.warnings-container {
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 20px;
+    background-color: #fafafa;
+    margin-top: 20px;
+}
+
+.warnings-tables {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.warnings-tables th,
+.warnings-tables td {
+    padding: 12px 16px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
 .link-btn {
     display: inline-block;
     margin-top: 20px;

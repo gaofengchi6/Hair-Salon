@@ -1,5 +1,7 @@
 from flask import render_template, redirect, url_for, flash, request, current_app
 from flask_login import login_user, logout_user, login_required, current_user
+
+from app.administration.admin import Admin
 from . import user_bp
 from .forms import RegistrationForm, LoginForm, ProfileUpdateForm, CreateInviteForm, ChangePasswordForm
 from .user import User  
@@ -85,6 +87,7 @@ def logout():
 @user_bp.route('/profile', methods=['GET', 'POST'])
 @login_required
 def profile():
+    warnings = Admin.get_user_warnings(current_user.id)
     form = ProfileUpdateForm()
     if request.method == 'GET':
         form.email.data = current_user.email
@@ -123,7 +126,7 @@ def profile():
         except Exception as e:
             print("Profile update error:", e)
             flash("An error occurred updating your profile.", "danger")
-    return render_template('profile.html', form=form)
+    return render_template('profile.html', form=form, warnings=warnings)
 
 
 @user_bp.route('/create_invite', methods=['GET', 'POST'])

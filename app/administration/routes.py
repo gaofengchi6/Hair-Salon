@@ -261,14 +261,19 @@ def warn_member():
     user_id = request.form.get('user_id')
 
     if form.validate_on_submit() and user_id:
-        Admin.add_user_warning(user_id, form.warning_message.data, current_user.id)
-        flash('Warning issued successfully.', 'success')
+        try:
+            user_id = int(user_id)  # Cast to integer
+            Admin.add_user_warning(user_id, form.warning_message.data, current_user.id)
+            flash('Warning issued successfully.', 'success')
+        except ValueError:
+            flash('Invalid user ID.', 'danger')
     else:
         flash('Please select a member and enter a warning message.', 'danger')
 
-    return redirect(url_for('admin_bp.members'))
+    return redirect(url_for('admin_bp.admin'))
 
 @admin_bp.route('/view_warnings/<int:user_id>', methods=['GET', 'POST'])
 def view_warnings(user_id):
     warnings = Admin.get_user_warnings(user_id)
-    return render_template('view_warnings.html', warnings=warnings)
+    print("Warnings passed to template:", warnings)
+    return render_template('warnings.html', warnings=warnings)
