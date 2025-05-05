@@ -3,13 +3,11 @@ from config import Config
 
 from models.database import db
 from flask_login import LoginManager
-# from models.database import Database
+from models.database import Database
 def create_app():
     app = Flask(__name__)
     app.config['SECRET_KEY'] = 'verysecretkey123456'
     
-    # db = Database()
-    # db.run_sql_script("models/database.sql")
     app.config.from_object(Config)
     
 
@@ -20,6 +18,9 @@ def create_app():
     from app.user.routes import user_bp
     from app.user.user import User
     from app.report.routes import report_bp
+    from app.api.routes import api_bp
+    
+
     
     app.register_blueprint(main_bp)
 
@@ -30,6 +31,7 @@ def create_app():
 
     app.register_blueprint(user_bp, url_prefix='/user')
     app.register_blueprint(report_bp)
+    app.register_blueprint(api_bp, url_prefix='/api')
     
     
     #login 
