@@ -26,24 +26,24 @@ class User(UserMixin):
     
     @staticmethod
     def create_user(user_name, password, email, age=18, speciality=None,
-                user_type="client", access_level=1, invite_code=None,
-                phone_number="CSIT", address="CS", user_image="default-user.png",
-                active=True, pay_rate=15.75):
+                    user_type="client", access_level=1, invite_code=None,
+                    phone_number="CSIT", address="CS", user_image="default-user.png",
+                    active=True, pay_rate=15.75):
 
-        if user_type == 'professional':
-            if not invite_code or not InviteCode.verify_code(invite_code):
-                user_type = 'client'
-                speciality = "None" 
-            else:
-                speciality = InviteCode.get_speciality(invite_code)
-                InviteCode.use_code(invite_code)
-        elif user_type == 'admin':
-
-            user_type = 'client'
+        if invite_code and InviteCode.verify_code(invite_code):
+            user_type = "professional" 
+            speciality = InviteCode.get_speciality(invite_code)
+            access_level = 1
+            active = True
+            InviteCode.use_code(invite_code)
+        elif user_type == 'professional':
+            user_type = 'professional'
+            speciality = 'Hair-dresser'
+            active = False
+            access_level = 1
+        else:
             speciality = 'None'
-
-        if not speciality:
-            speciality = "Hair-dresser"
+            active = True
 
         hashed = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
 
@@ -63,7 +63,6 @@ class User(UserMixin):
         except Exception as e:
             print("Error creating user:", e)
             return None
-
 
     @staticmethod
     def get_by_username(user_name):

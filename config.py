@@ -2,7 +2,7 @@ import secrets
 import os
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 class Config:     
-    DB_NAME = os.environ.get("DB_NAME")
+    # DB_NAME = os.environ.get("DB_NAME")
     DB_USER = "2233597"
     DB_PASSWORD = "randompwd"
     DB_NAME = "projectdb"
