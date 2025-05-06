@@ -3,10 +3,27 @@ from wtforms import SelectField, DateField, IntegerField, SubmitField, RadioFiel
 from wtforms.validators import DataRequired, NumberRange
 #import a database object
 from models.database import Database
+from datetime import datetime
 
 db = Database()
 employees = db.get_salon_employees()
+Today = datetime.today()
 class appt_forms(FlaskForm):
+    slot_list = []
+    def __init__(self):
+        self.slot_list = ["12-1", "1-2", "2-3", "3-4", "4-5", "5-6"] if self.is_weekday() == "Monday" or self.is_weekday() == "Tuesday" else []
+        self.slot_list = ["12-1", "1-2", "2-3", "3-4", "4-5", "5-6", "7-8", "8-9"] if self.is_weekday() == "Thursday" or self.is_weekday() == "Friday" else []
+        self.slot_list = ["9-10", "10-11", "11-12", "12-1", "1-2", "2-3"] if self.is_weekday() == "Saturday" else []
+    '''
+    <p>Mon: 12pm - 6pm</p>
+        <p>Tue: 12pm - 6pm</p>
+        <p>Wed: Closed</p>
+        <p>Thurs: 12pm - 9pm</p>
+        <p>Fri: 12pm - 9pm</p>
+        <p>Sat: 9am - 3pm</p>
+        <p>Sun: Closed</p>'''
+    # slot_list = [] if appt_forms.is_weekday() == "Wednesday" or appt_forms.is_weekday() == "Sunday" else []
+    
     filter = RadioField(
         label="Filter:",
         choices=[("All", "All"), ("open", "open"), ("cancelled", "cancelled"), ("closed", "closed")],
@@ -17,15 +34,23 @@ class appt_forms(FlaskForm):
         choices=[("Date", "Date"), ("slot", "slot"), ("professional", "professional"), ("Customer", "Customer")],
         default="Date"
     )
-    status = SelectField(label="Status:", choices=["open", "closed", "cancelled"], validators=[DataRequired()])
+    status = SelectField(label="Status:", choices=["open"], validators=[DataRequired()])
     venue = SelectField(label="Venue:", choices=["room1", "room2", "room3", "chair1", "chair2", "chair3", "chair4", "chair5"], validators=[DataRequired()])
-    appt_date = DateField('Date:', format="%Y-%m-%d", validators=[DataRequired()])
-    slots = SelectField(label="Slots:", choices=["7-8", "8-9", "9-10"], validators=[DataRequired()])
+    appt_date = DateField('Date:', format="%Y-%m-%d", validators=[DataRequired(), NumberRange(min=Today.year, max=Today.year + 1), NumberRange(min=Today.month, max=12), NumberRange(min=Today.day, max=31)])
+    # should check if the is a valid one when creating the appointment
+    # should respenct the opening days and hours of the salon
+    slots = SelectField(label="Slots:", choices=slot_list, validators=[DataRequired()])
     attendee = SelectField(label="Attendee:", choices=[(emp[0], emp[0]) for emp in employees], validators=[DataRequired()])
     service_name = SelectField(label="Service:", choices=["dreads retwist", "buzzcut", "braids", "twisting", ""], validators=[DataRequired()])
     duration = IntegerField(label="Duration (min):", validators=[DataRequired(), NumberRange(min=10, max=150)])
     price = IntegerField(label="Price:", validators=[DataRequired(), NumberRange(min=10, max=2500)])
     submit = SubmitField('Create Appointment')
+    def is_weekday(self):
+        if self.appt_date.data:
+            chosen_date = self.appt_date.data
+            return chosen_date.strftime('%A')  # Returns the day of the week as a string
+        return None
+
 
 
 class modify_appt(FlaskForm):

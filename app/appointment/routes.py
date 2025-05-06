@@ -99,6 +99,31 @@ def sort_appt(appts, sortby):
     sorted_list = sorted(appts, key=lambda x: x[index])
     return sorted_list
 
+def check_what_day(form):
+    """Check if the selected date is a weekday.
+        <p>Mon: 12pm - 6pm</p>
+        <p>Tue: 12pm - 6pm</p>
+        <p>Wed: Closed</p>
+        <p>Thurs: 12pm - 9pm</p>
+        <p>Fri: 12pm - 9pm</p>
+        <p>Sat: 9am - 3pm</p>
+        <p>Sun: Closed</p>
+    """
+    db = Database()
+    # form = appt_forms()
+    if form.is_weekday() == "Wednesday" or form.is_weekday() == "Sunday":
+        flash("The salon is close on Wednesdays and Sundays. Do pick another date", "danger")
+    if form.is_weekday() == "Monday" or form.is_weekday() == "Tuesday":
+        if form.slots.data < 12 or form.appt_date.data.hour > 18:
+            flash("The salon is open from 12pm to 6pm on Mondays and Tuesdays. Do pick another time", "danger")
+    if form.is_weekday() == "Thursday" or form.is_weekday() == "Friday":
+        if form.appt_date.data.hour < 12 or form.appt_date.data.hour > 21:
+            flash("The salon is open from 12pm to 9pm on Thursdays and Fridays. Do pick another time", "danger")
+    if form.is_weekday() == "Saturday":
+        if form.appt_date.data.hour < 9 or form.appt_date.data.hour > 15:
+            flash("The salon is open from 9am to 3pm on Saturdays. Do pick another time", "danger") 
+    return 
+
 @appoint_bp.route("/appoint", methods=["POST", "GET"])
 def appoint_home():
     """Main appointment management route for displaying, filtering, and creating appointments."""
