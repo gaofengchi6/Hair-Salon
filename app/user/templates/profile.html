@@ -12,8 +12,14 @@
 <p><strong>Profile Image:</strong> <img src="{{ url_for('static', filename='profile_images/' + current_user.user_image) }}" alt="Profile Image" width="100"></p>
 
 {% if current_user.user_type == 'professional' %}
-<p><strong>Specialty:</strong> {{ current_user.speciality }}</p>
-<p><strong>Pay Rate:</strong> ${{ current_user.pay_rate }}</p>
+    <p><strong>Specialty:</strong> {{ current_user.speciality }}</p>
+    {% if not current_user.active %}
+        <p><strong>Status:</strong> Inactive</p>
+        <p><a href="{{ url_for('user_bp.activate_professional') }}">Activate using code</a></p>
+    {% else %}
+        <p><strong>Status:</strong> Active</p>
+        <p><strong>Pay Rate:</strong> ${{ current_user.pay_rate }}</p>
+    {% endif %}
 {% endif %}
 {% endblock %}
 
@@ -24,6 +30,7 @@
     <p>{{ form.email.label }}<br>{{ form.email }}</p>
     <p>{{ form.phone_number.label }}<br>{{ form.phone_number }}</p>
     <p>{{ form.address.label }}<br>{{ form.address }}</p>
+    <p>{{ form.age.label }}<br>{{ form.age }}</p>
     <p>{{ form.user_image.label }}<br>{{ form.user_image }}</p>
     <p>{{ form.submit }}</p>
 </form>
