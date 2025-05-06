@@ -1,53 +1,99 @@
 {% extends "base.html" %}
 
-{% block title %}Register{% endblock %}
+{% block title %}Register - Hair Salon{% endblock %}
 
 {% block right_col %}
-<h2>Register</h2>
+
 <form method="POST">
     {{ form.hidden_tag() }}
-    
+
     <div>
         {{ form.user_name.label }}<br>
         {{ form.user_name(size=32) }}
-    </div>
-    <div>
-        {{ form.email.label }}<br>
-        {{ form.email(size=32) }}
-    </div>
-    <div>
-        {{ form.password.label }}<br>
-        {{ form.password(size=32) }}
-    </div>
-    <div>
-        {{ form.user_type.label }}<br>
-        {{ form.user_type() }}
-    </div>
-    
-    <div id="invite_code_field" style="display: none;"> <!-- Hidden initially -->
-        {{ form.invite_code.label }}<br>
-        {{ form.invite_code(size=32) }}
+        {% for error in form.user_name.errors %}
+            <small style="color: red;">{{ error }}</small>
+        {% endfor %}
     </div>
 
     <div>
-        {{ form.submit(class="btn btn-primary") }}
+        {{ form.email.label }}<br>
+        {{ form.email(size=32) }}
+        {% for error in form.email.errors %}
+            <small style="color: red;">{{ error }}</small>
+        {% endfor %}
+    </div>
+
+    <div>
+        {{ form.password.label }}<br>
+        {{ form.password(size=32) }}
+        {% for error in form.password.errors %}
+            <small style="color: red;">{{ error }}</small>
+        {% endfor %}
+    </div>
+
+    <div>
+        {{ form.age.label }}<br>
+        {{ form.age(size=32) }}
+        {% for error in form.age.errors %}
+            <small style="color: red;">{{ error }}</small>
+        {% endfor %}
+    </div>
+
+    <div>
+        {{ form.user_type.label }}<br>
+        {{ form.user_type() }}
+        {% for error in form.user_type.errors %}
+            <small style="color: red;">{{ error }}</small>
+        {% endfor %}
+    </div>
+
+    <div id="professional_fields" style="display: none;">
+        <div>
+            {{ form.address.label }}<br>
+            {{ form.address(size=32) }}
+            {% for error in form.address.errors %}
+                <small style="color: red;">{{ error }}</small>
+            {% endfor %}
+        </div>
+        
+        <div>
+            {{ form.phone_number.label }}<br>
+            {{ form.phone_number(size=32) }}
+            {% for error in form.phone_number.errors %}
+                <small style="color: red;">{{ error }}</small>
+            {% endfor %}
+        </div>
+        <div>
+            {{ form.invite_code.label }}<br>
+            {{ form.invite_code(size=32, placeholder="Optional") }}
+            {% for error in form.invite_code.errors %}
+                <small style="color: red;">{{ error }}</small>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div>
+        {{ form.submit() }}
     </div>
 </form>
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const userTypeSelect = document.querySelector('select[name="user_type"]');
-        const inviteCodeField = document.getElementById('invite_code_field');
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const userTypeSelect = document.querySelector('select[name="user_type"]');
+            const proFields = document.getElementById('professional_fields');
     
-        function toggleInviteCode() {
-            if (userTypeSelect.value === 'professional') {
-                inviteCodeField.style.display = 'block';
-            } else {
-                inviteCodeField.style.display = 'none';
+            function toggleProFields() {
+                if (userTypeSelect.value === 'professional') {
+                    proFields.style.display = 'block';
+                } else {
+                    proFields.style.display = 'none';
+                }
             }
-        }
     
-        userTypeSelect.addEventListener('change', toggleInviteCode);
-        toggleInviteCode(); 
-    });
+            userTypeSelect.addEventListener('change', toggleProFields);
+            toggleProFields();
+        });
     </script>
 {% endblock %}
+
+
