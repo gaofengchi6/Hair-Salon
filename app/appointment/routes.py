@@ -99,30 +99,57 @@ def sort_appt(appts, sortby):
     sorted_list = sorted(appts, key=lambda x: x[index])
     return sorted_list
 
-def check_what_day(form):
-    """Check if the selected date is a weekday.
-        <p>Mon: 12pm - 6pm</p>
-        <p>Tue: 12pm - 6pm</p>
-        <p>Wed: Closed</p>
-        <p>Thurs: 12pm - 9pm</p>
-        <p>Fri: 12pm - 9pm</p>
-        <p>Sat: 9am - 3pm</p>
-        <p>Sun: Closed</p>
-    """
+def is_valid_slotProvider(form):
+    """Check if the slot for a specific provider is already taken in the database using provider name."""
+    db = Database()
+    existing_appointments = db.get_records_with_condition(
+        "salon_appointment", 
+        {"provider_name": form.attendee.data, "slot": form.slots.data, "date_appoint": form.appt_date.data}
+    )
+    if existing_appointments:
+        flash("The selected slot for this provider is already taken. Please choose another slot.", "danger")
+        return False
+    return True
+
+def is_wrong_slot(form):
+    """Check if the selected slot is valid based on the day of the week."""
     db = Database()
     # form = appt_forms()
     if form.is_weekday() == "Wednesday" or form.is_weekday() == "Sunday":
         flash("The salon is close on Wednesdays and Sundays. Do pick another date", "danger")
+        return False
     if form.is_weekday() == "Monday" or form.is_weekday() == "Tuesday":
-        if form.slots.data < 12 or form.appt_date.data.hour > 18:
+        slot_list = ["12-1", "1-2", "2-3", "3-4", "4-5", "5-6"]
+        if form.slots.data not in slot_list:
             flash("The salon is open from 12pm to 6pm on Mondays and Tuesdays. Do pick another time", "danger")
+            return False
+        else:
+            return True
     if form.is_weekday() == "Thursday" or form.is_weekday() == "Friday":
-        if form.appt_date.data.hour < 12 or form.appt_date.data.hour > 21:
+        slot_list = ["12-1", "1-2", "2-3", "3-4", "4-5", "5-6", "7-8", "8-9"]
+        if form.slots.data not in slot_list:
             flash("The salon is open from 12pm to 9pm on Thursdays and Fridays. Do pick another time", "danger")
+            return False
+        else:
+            return True
     if form.is_weekday() == "Saturday":
-        if form.appt_date.data.hour < 9 or form.appt_date.data.hour > 15:
+        slot_list = ["9-10", "10-11", "11-12", "12-1", "1-2", "2-3"]
+        if form.slots.data not in slot_list:
             flash("The salon is open from 9am to 3pm on Saturdays. Do pick another time", "danger") 
-    return 
+            return False
+        else:
+            return True 
+
+def is_weekday(self):
+   try:
+       if self.appt_date.data:
+           chosen_date = self.appt_date.data
+           return chosen_date.strftime('%A')  # Returns the day of the week as a string
+   except Exception as e:
+       print(f"Error in is_weekday: {e}")
+       return None
+   return None
+
 
 @appoint_bp.route("/appoint", methods=["POST", "GET"])
 def appoint_home():
@@ -148,7 +175,14 @@ def appoint_home():
                 if form.validate_on_submit():
                     if form.submit.data:
                         details = process_appt_form(form)
-                        if details:
+                        failed_slot_check = is_wrong_slot(form)
+                        if failed_slot_check:
+                            flash("The selected slot is not available. Please choose another slot.", "danger")
+                            return redirect(url_for("appoint_bp.appoint_home"))
+                        if details and not failed_slot_check:
+                            if not is_valid_slotProvider(form):
+                                flash("The selected slot for this provider is already taken. Please choose another slot.", "danger")
+                                return redirect(url_for("appoint_bp.appoint_home"))
                             try:
                                 db.insert_into_table("salon_appointment", **details)
                                 flash("successfully created your appointment", "success")
@@ -157,6 +191,7 @@ def appoint_home():
                                 abort(404, e)
                         else:
                             flash("could not create appointment", "danger")
+                            return redirect(url_for("appoint_bp.appoint_home"))
                     else:
                         appt_fetch = fetch_appointments(form.filter.data, form.sort.data)
                         flash("Filter/Sort updated", "success")
@@ -167,14 +202,13 @@ def appoint_home():
                 return redirect(url_for("user_bp.home"))
         else:
             flash("Not logged in!! Cannot create appointment")
+            return redirect(url_for("user_bp.register"))
         
     return render_template("appoint.html", 
                         appt_form=form, 
                         user_action=user_action, 
                         nber_appt=appt_fetch[1], 
                         appointments=appt_fetch[0])
-    
-
 
 @appoint_bp.route("/appoint_details/<int:appt_id>", methods=['POST', 'GET'])
 @login_required
@@ -186,8 +220,17 @@ def show_appt_details(appt_id):
     appt_fetch = fetch_appointments(form.filter.data, form.sort.data)
     if request.method == "POST":
         if form.validate_on_submit():
+            # details = process_appt_form(form)
             details = process_appt_form(form)
-            if details:
+            failed_slot_check = is_wrong_slot(form)
+            if failed_slot_check:
+                flash("The selected slot is not available. Please choose another slot.", "danger")
+                return redirect(url_for("appoint_bp.appoint_home"))
+            if details and not failed_slot_check:
+                if not is_valid_slotProvider(form):
+                    flash("The selected slot for this provider is already taken. Please choose another slot.", "danger")
+                    return redirect(url_for("appoint_bp.appoint_home"))
+            
                 try:
                     db.insert_into_table("salon_appointment", **details)
                     appt_fetch = fetch_appointments(form.filter.data, form.sort.data)
@@ -202,6 +245,7 @@ def show_appt_details(appt_id):
                 ]
             else:
                 flash("could not create appoinment", "danger")
+                return redirect(url_for("appoint_bp.appoint_home"))
     try:
         appt_obj = appt_full_details_obj(appt_id)
         return render_template("appoint.html", appt_form=form, user_action=user_action, nber_appt=appt_fetch[1], appointments=appt_fetch[0], appt_obj=appt_obj)
@@ -244,13 +288,22 @@ def modify_appoint(appt_id):
 
         if form.validate_on_submit():
             details = process_appt_form(form)
-            if details:
+            details = process_appt_form(form)
+            failed_slot_check = is_wrong_slot(form)
+            if failed_slot_check:
+                flash("The selected slot is not available. Please choose another slot.", "danger")
+                return redirect(url_for("appoint_bp.appoint_home"))
+            if details and not failed_slot_check:
+                if not is_valid_slotProvider(form):
+                    flash("The selected slot for this provider is already taken. Please choose another slot.", "danger")
+                    return redirect(url_for("appoint_bp.appoint_home"))
+    
                 [db.update_table("salon_appointment", k, v, "appointment_id", appt_id) for k, v in details.items()]
                 flash("appointment updated successfully", "success")
                 return redirect(url_for("appoint_bp.appoint_home"))
             else:
                 flash("could not update appointment", "danger")
-            return render_template("appoint.html", appt_form=form, user_action=user_action, nber_appt=appt_fetch[1], appointments=appt_fetch[0])
+                return render_template("appoint.html", appt_form=form, user_action=user_action, nber_appt=appt_fetch[1], appointments=appt_fetch[0])
         return render_template("appoint.html", appt_form=form, user_action=user_action, nber_appt=appt_fetch[1], appointments=appt_fetch[0])
     else:
         flash("Not your appointment?!?! Need elevated privileges Cannot modify blueprint", "danger")

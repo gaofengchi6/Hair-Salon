@@ -41,15 +41,11 @@ class appt_forms(FlaskForm):
     # should respenct the opening days and hours of the salon
     slots = SelectField(label="Slots:", choices=slot_list, validators=[DataRequired()])
     attendee = SelectField(label="Attendee:", choices=[(emp[0], emp[0]) for emp in employees], validators=[DataRequired()])
-    service_name = SelectField(label="Service:", choices=["dreads retwist", "buzzcut", "braids", "twisting", ""], validators=[DataRequired()])
+    service_name = SelectField(label="Service:", choices=["dreads retwist", "buzzcut", "braids", "twisting", "blowdry", "bald core", "dyeing"], validators=[DataRequired()])
     duration = IntegerField(label="Duration (min):", validators=[DataRequired(), NumberRange(min=10, max=150)])
     price = IntegerField(label="Price:", validators=[DataRequired(), NumberRange(min=10, max=2500)])
     submit = SubmitField('Create Appointment')
-    def is_weekday(self):
-        if self.appt_date.data:
-            chosen_date = self.appt_date.data
-            return chosen_date.strftime('%A')  # Returns the day of the week as a string
-        return None
+    
 
 
 
@@ -62,7 +58,7 @@ class modify_appt(FlaskForm):
     appt_date = DateField('date:', format="%Y-%m-%d", validators=[DataRequired()])
     slots = SelectField(label="slots:", choices=["7-8", "8-9", "9-10"], validators=[DataRequired()])
     attendee = SelectField(label="attendee:", choices=[(emp[0], emp[0]) for emp in employees], validators=[DataRequired()])
-    service_name = SelectField(label="service_name:", choices=["dreads retwist", "buzzcut", "braids", "twisting", ""], validators=[DataRequired()])
+    service_name = SelectField(label="service_name:", choices=["dreads retwist", "buzzcut", "braids", "twisting", "blowdry", "bald core", "dyeing"], validators=[DataRequired()])
     duration = IntegerField(label="dur(min)", validators=[DataRequired(), NumberRange(min=10, max=150)])
     price = IntegerField(label="price:", validators=[DataRequired(), NumberRange(min=10, max=2500)])
     submit = SubmitField('Modify Appointment')

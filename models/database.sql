@@ -102,8 +102,6 @@ CREATE TABLE salon_appointment (
     service_duration SMALLINT DEFAULT 1,
     price INTEGER DEFAULT 0,
     service_name text default 'hair wash',
-   
-
 
     FOREIGN KEY (consumer_id) REFERENCES salon_user(user_id),
     FOREIGN KEY (provider_id) REFERENCES salon_user(user_id)
