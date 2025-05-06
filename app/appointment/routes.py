@@ -30,6 +30,7 @@ def fetch_appointments(filterby, sortby):
 def process_appt_form(form):
     """Process appointment form data and prepare it for database insertion."""
     db = Database()
+    form.update_slot_list()
     res = db.get_single_value("salon_user", "user_name", form.attendee.data, "user_id")
     consumer_id = current_user.id
     details = {
@@ -140,16 +141,13 @@ def is_wrong_slot(form):
         else:
             return True 
 
-def is_weekday(self):
-   try:
-       if self.appt_date.data:
-           chosen_date = self.appt_date.data
-           return chosen_date.strftime('%A')  # Returns the day of the week as a string
-   except Exception as e:
-       print(f"Error in is_weekday: {e}")
-       return None
-   return None
 
+
+# def update_slot_list(self):
+#     """Update the slot list based on the selected date."""
+#     self.slot_list = ["12-1", "1-2", "2-3", "3-4", "4-5", "5-6"] if self.is_weekday() == "Monday" or self.is_weekday() == "Tuesday" else []
+#     self.slot_list = ["12-1", "1-2", "2-3", "3-4", "4-5", "5-6", "7-8", "8-9"] if self.is_weekday() == "Thursday" or self.is_weekday() == "Friday" else []
+#     self.slot_list = ["9-10", "10-11", "11-12", "12-1", "1-2", "2-3"] if self.is_weekday() == "Saturday" else []
 
 @appoint_bp.route("/appoint", methods=["POST", "GET"])
 def appoint_home():

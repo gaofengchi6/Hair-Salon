@@ -10,10 +10,10 @@ employees = db.get_salon_employees()
 Today = datetime.today()
 class appt_forms(FlaskForm):
     slot_list = []
-    def __init__(self):
-        self.slot_list = ["12-1", "1-2", "2-3", "3-4", "4-5", "5-6"] if self.is_weekday() == "Monday" or self.is_weekday() == "Tuesday" else []
-        self.slot_list = ["12-1", "1-2", "2-3", "3-4", "4-5", "5-6", "7-8", "8-9"] if self.is_weekday() == "Thursday" or self.is_weekday() == "Friday" else []
-        self.slot_list = ["9-10", "10-11", "11-12", "12-1", "1-2", "2-3"] if self.is_weekday() == "Saturday" else []
+    # def __init__(self):
+    #     self.slot_list = ["12-1", "1-2", "2-3", "3-4", "4-5", "5-6"] if is_weekday() == "Monday" or self.is_weekday() == "Tuesday" else []
+    #     self.slot_list = ["12-1", "1-2", "2-3", "3-4", "4-5", "5-6", "7-8", "8-9"] if is_weekday() == "Thursday" or self.is_weekday() == "Friday" else []
+    #     self.slot_list = ["9-10", "10-11", "11-12", "12-1", "1-2", "2-3"] if is_weekday() == "Saturday" else []
     '''
     <p>Mon: 12pm - 6pm</p>
         <p>Tue: 12pm - 6pm</p>
@@ -45,6 +45,24 @@ class appt_forms(FlaskForm):
     duration = IntegerField(label="Duration (min):", validators=[DataRequired(), NumberRange(min=10, max=150)])
     price = IntegerField(label="Price:", validators=[DataRequired(), NumberRange(min=10, max=2500)])
     submit = SubmitField('Create Appointment')
+
+    def is_weekday(self):
+        try:
+            if self.appt_date.data:
+                chosen_date = self.appt_date.data
+                return chosen_date.strftime('%A')  # Returns the day of the week as a string
+        except Exception as e:
+            print(f"Error in is_weekday: {e}")
+            return None
+        return None
+    
+    def update_slot_list(self):
+        """Update the slot list based on the selected date."""
+        self.slot_list = ["12-1", "1-2", "2-3", "3-4", "4-5", "5-6"] if self.is_weekday() == "Monday" or self.is_weekday() == "Tuesday" else []
+        self.slot_list = ["12-1", "1-2", "2-3", "3-4", "4-5", "5-6", "7-8", "8-9"] if self.is_weekday() == "Thursday" or self.is_weekday() == "Friday" else []
+        self.slot_list = ["9-10", "10-11", "11-12", "12-1", "1-2", "2-3"] if self.is_weekday() == "Saturday" else []
+        # if it does not upfate the fields in the form then we need to do it manually
+
     
 
 
