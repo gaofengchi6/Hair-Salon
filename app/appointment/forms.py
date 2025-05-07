@@ -56,13 +56,14 @@ class appt_forms(FlaskForm):
 
 
 class modify_appt(FlaskForm):
+    slot_list = []
+    
     filter = RadioField(label="filter:", choices=[("All", "All"), ("Open", "Open"), ("Cancelled", "Cancelled"), ("Closed", "Closed")], default="All", validators=[DataRequired()])
     sort = RadioField(label="sort:", choices=[("Date", "Date"), ("slot", "slot"), ("professional", "professional"), ("Customer", "Customer")], default="Date", validators=[DataRequired()])
-    # is status even needed.. i thought it was to tell if its approved or not
     status = SelectField(label="status:", choices=["open", "closed", "cancelled"], validators=[DataRequired()])
     venue = SelectField(label="venue:", choices=["room1", "room2", "room3", "chair1", "chair2", "chair3", "chair4", "chair5"], validators=[DataRequired()])
     appt_date = DateField('date:', format="%Y-%m-%d", validators=[DataRequired()])
-    slots = SelectField(label="slots:", choices=["7-8", "8-9", "9-10"], validators=[DataRequired()])
+    slots = SelectField(label="slots:", choices=slot_list, validators=[DataRequired()])
     attendee = SelectField(label="attendee:", choices=[(emp[0], emp[0]) for emp in employees], validators=[DataRequired()])
     service_name = SelectField(label="service_name:", choices=["dreads retwist", "buzzcut", "braids", "twisting", "blowdry", "bald core", "dyeing"], validators=[DataRequired()])
     duration = IntegerField(label="dur(min)", validators=[DataRequired(), NumberRange(min=10, max=60)])

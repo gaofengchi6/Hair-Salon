@@ -4,6 +4,7 @@ from flask_login import login_required, current_user
 from models.database import Database
 from .forms import appt_forms, modify_appt
 from .appoint import appoint_obj
+from datetime import datetime, date
 
 
 def filter_appt(filter_wrd):
@@ -141,12 +142,23 @@ def is_wrong_slot(form):
         else:
             return True 
 
+def is_valid_date(form):
+    try:
+        input_date = datetime.strptime(form.appt_date.data, "%Y-%m-%d").date() if isinstance(form.appt_date.data, str) else form.appt_date.data
+        if input_date < date.today():
+           return "Date cannot be in the past."
+    except ValueError:
+       return "Invalid date format."
+
+
 @appoint_bp.route("/appoint", methods=["POST", "GET"])
 def appoint_home():
     """Main appointment management route for displaying, filtering, and creating appointments."""
     
     db = Database()
     form = appt_forms()
+    flash(is_valid_date(form), "danger")
+
     user_action = "Create Appointment"
     if request.method == "POST" and not form.submit.data:
         appt_fetch = fetch_appointments(form.filter.data, form.sort.data)
@@ -309,6 +321,7 @@ def update_slots():
     print(f"selected date: {selected_date}")
     if selected_date:
         form = appt_forms()
+        flash(is_valid_date(form), "danger")
         form.appt_date.data = selected_date  # Manually set the date in the form
         if form.is_weekday() == "Wednesday" or form.is_weekday() == "Sunday":
             flash("The salon is closed on Wednesdays and Sundays.", "info")
