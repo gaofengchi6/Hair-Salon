@@ -51,7 +51,7 @@
                         </div>
                         
                     {% endif %}
-                    {{ appt_form.appt_date(class="form_field")}}
+                    {{ appt_form.appt_date(class="form_field", id="appt_date")}}
                 </section>
 
                 <section class="appt_form_row">
@@ -66,7 +66,7 @@
                         </div>
                         
                     {% endif %}
-                    {{ appt_form.slots(class="form_field")}}
+                    {{ appt_form.slots(class="form_field", id="slots")}}
                 </section>
 
                 <section class="appt_form_row">
@@ -189,4 +189,47 @@
             </section>
         {% endfor %}
     </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const dateField = document.querySelector("#appt_date");
+        const slotsField = document.querySelector("#slots");
+        console.log("Date field:", dateField);
+        // Disable slots field initially
+        slotsField.disabled = true;
+
+        dateField.addEventListener("change", function() {
+            const selectedDate = dateField.value;
+            if (selectedDate) {
+                fetch("{{ url_for('appoint_bp.update_slots') }}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ appt_date: selectedDate }) // Send the selected date
+                })
+                .then(response => response.json())
+                    
+                .then(data => {
+                    if (data.slots) {
+                        console.log("Slots:", data.slots);
+                        slotsField.innerHTML = ""; // Clear existing options
+                        data.slots.forEach(slot => {
+                            const option = document.createElement("option");
+                            option.value = slot;
+                            option.textContent = slot;
+                            slotsField.appendChild(option);
+                        });
+                        slotsField.disabled = false; // Enable slots field
+                    } else {
+                        alert(data.error || "Failed to fetch slots.");
+                    }
+                })
+                .catch(error => console.error("Error updating slots:", error));
+            }
+        });
+    });
+</script>
 {% endblock %}

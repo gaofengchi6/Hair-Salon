@@ -30,7 +30,7 @@ def fetch_appointments(filterby, sortby):
 def process_appt_form(form):
     """Process appointment form data and prepare it for database insertion."""
     db = Database()
-    form.update_slot_list()
+    
     res = db.get_single_value("salon_user", "user_name", form.attendee.data, "user_id")
     consumer_id = current_user.id
     details = {
@@ -140,14 +140,6 @@ def is_wrong_slot(form):
             return False
         else:
             return True 
-
-
-
-# def update_slot_list(self):
-#     """Update the slot list based on the selected date."""
-#     self.slot_list = ["12-1", "1-2", "2-3", "3-4", "4-5", "5-6"] if self.is_weekday() == "Monday" or self.is_weekday() == "Tuesday" else []
-#     self.slot_list = ["12-1", "1-2", "2-3", "3-4", "4-5", "5-6", "7-8", "8-9"] if self.is_weekday() == "Thursday" or self.is_weekday() == "Friday" else []
-#     self.slot_list = ["9-10", "10-11", "11-12", "12-1", "1-2", "2-3"] if self.is_weekday() == "Saturday" else []
 
 @appoint_bp.route("/appoint", methods=["POST", "GET"])
 def appoint_home():
@@ -306,4 +298,21 @@ def modify_appoint(appt_id):
     else:
         flash("Not your appointment?!?! Need elevated privileges Cannot modify blueprint", "danger")
         return redirect(url_for("appoint_bp.appoint_home"))
-    
+
+from flask import request
+
+@appoint_bp.route("/update_slots", methods=["POST"])
+def update_slots():
+    """API endpoint to update slots based on the selected date."""
+    data = request.get_json()  # Parse JSON data from the request
+    selected_date = data.get("appt_date")  # Extract the date
+    print(f"selected date: {selected_date}")
+    if selected_date:
+        form = appt_forms()
+        form.appt_date.data = selected_date  # Manually set the date in the form
+        if form.is_weekday() == "Wednesday" or form.is_weekday() == "Sunday":
+            flash("The salon is closed on Wednesdays and Sundays.", "info")
+        form.update_slot_list()
+        return {"slots": form.slot_list}, 200
+    return {"error": "Invalid date selected."}, 400
+
