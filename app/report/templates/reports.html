@@ -10,7 +10,8 @@
         {% for report in reports %}
         <div class="report-block">
             {% set writer = writers[report.report_id] %}
-            {% if writer %}
+            {% if current_user.is_authenticated and (report.writer_id == current_user.id or current_user.user_type in
+            ['admin_appoint', 'admin_super']) %}
             <p>[{{ writer.user_type }}: {{ writer.user_name }}]</p>
             {% endif %}
             <div class="report">

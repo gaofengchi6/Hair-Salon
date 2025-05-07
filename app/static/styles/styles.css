@@ -247,7 +247,7 @@ footer {
 }
 .scroll {
     flex: 1;
-    max-height: 450px;
+    max-height: 350px;
     overflow-y: auto;
     background: linear-gradient(to bottom, rgba(147, 112, 219, 0.05), rgba(255, 182, 193, 0.1)); /* Gradient background */
     padding: 20px;
