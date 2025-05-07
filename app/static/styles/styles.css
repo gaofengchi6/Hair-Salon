@@ -97,12 +97,12 @@ footer {
     width: 100%;
     border-collapse: collapse;
     font-family: Arial, sans-serif;
-    background-color: #ddf1f3;
+    background-color: white;
     table-layout: fixed;
 }
 #members-table th,
 #members-table td {
-    border: 1px solid #ddf1f3;
+    border: 1px solid white;
     padding: 8px;
     word-wrap: break-word;
     white-space: normal;
@@ -111,17 +111,14 @@ footer {
     text-align: center;
 }
 #members-table th {
-    background-color: #ddf1f3;
+    background-color: white;
     text-align: left;
 }
 #members-table thead th {
-    background-color: #0f213d;
+    background-color: #593488;
     color: #fff;
     padding: 10px;
     text-align: center;
-}
-#members-table tr:nth-child(even) {
-    background-color: #ddf1f3;
 }
 #member-search-form {
     display: flex;
@@ -142,12 +139,12 @@ footer {
 }
 #member-search-form input,
 #member-search-form select {
-    background-color: #112240;
+    background-color: #593488;
     color: white;
 }
 #member-search-form button {
-    background-color: #48dfee;
-    color: #0A192F;
+    background-color: #593488;
+    color: white;
     font-weight: bold;
 }
 .members-heading {
@@ -166,11 +163,17 @@ footer {
     background-color: #f9f9f9;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
+#appoint-report {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    max-width: 100%; 
+}
 .member-form-block legend,
 .member-form-block h3 {
     font-size: 1.2rem;
     font-weight: bold;
-    color: #0f213d;
+    color: black;
     margin-bottom: 10px;
 }
 .member-form-block label {
@@ -192,12 +195,10 @@ footer {
     box-sizing: border-box;
 }
 .member-form-block button {
-    background-color: #0f213d;
+    background-color: #593488;
     color: white;
     font-weight: bold;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-}
+    cursor: pointer;}
 #dashboard-stats {
     margin-top: 20px;
     background-color: white;
@@ -208,7 +209,7 @@ footer {
 #dashboard-stats h3 {
     margin-bottom: 10px;
     font-size: 1.1rem;
-    color: #0f213d;
+    color: black;
 }
 #dashboard-stats ul {
     list-style: none;
@@ -217,13 +218,40 @@ footer {
 #dashboard-stats li {
     margin-bottom: 8px;
     font-size: 0.95rem;
-    color: #333;
+    color: black;
+}
+#warn {
+    border: 2px solid #ccc;
+    padding: 10px;
+    width: fit-content;
+    border-radius: 5px;
+    background-color: #f9f9f9;
+}
+.warnings-container {
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 20px;
+    background-color: #fafafa;
+    margin-top: 20px;
+}
+
+.warnings-tables {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.warnings-tables th,
+.warnings-tables td {
+    padding: 12px 16px;
+    border: 1px solid #ddd;
+    text-align: left;
 }
 .link-btn {
     display: inline-block;
     margin-top: 20px;
     padding: 10px 15px;
-    background-color: #0f213d;
+    background-color: #593488;
     color: white;
     font-weight: 600;
     border-radius: 4px;
@@ -232,13 +260,35 @@ footer {
 }
 .member-form-block legend {
     padding: 6px 12px;
-    background-color: #414799;
+    background-color: #593488;
     color: white;
     border-radius: 5px;
     font-weight: bold;
     font-size: 1.1rem;
     border: 1px solid #0f213d;
     box-shadow: 1px 1px 4px rgba(0, 0, 0, 0.2);
+}
+a.btn {
+    display: inline-block;
+    padding: 10px 20px;
+    margin-top: 10px;
+    text-align: center;
+    text-decoration: none;
+    font-weight: bold;
+    border-radius: 6px;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+a.btn-primary {
+    background-color: #593488; /* dark blue */
+    color: white;
+    border: 1px solid #1e3a8a;
+}
+
+a.btn-danger {
+    background-color: #b91c1c;
+    color: white;
+    border: 1px solid #b91c1c;
 }
 .right-container {
     display: flex;

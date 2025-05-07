@@ -1,5 +1,7 @@
 from flask import render_template, redirect, url_for, flash, request, current_app
 from flask_login import login_user, logout_user, login_required, current_user
+
+from app.administration.admin import Admin
 from . import user_bp
 from .forms import RegistrationForm, LoginForm, ProfileUpdateForm, CreateInviteForm, ChangePasswordForm, ActivationForm
 from .user import User  
@@ -51,17 +53,19 @@ def register():
             flash("Registration failed. Username or email might already exist.", "danger")
 
     return render_template('register.html', form=form)
-
-
-
-
+def is_user_blocked(user):
+    return getattr(user, 'access_level', 1) == 0
 # Login
 @user_bp.route('/login', methods=['GET', 'POST'])
 def login():
     form = LoginForm()
     if form.validate_on_submit():
         user = User.get_by_username(form.user_name.data)
+        
         if user and user.check_password(form.password.data):
+            if is_user_blocked(user):
+                flash("Your account has been blocked. Contact an administrator.", "danger")
+                return redirect(url_for('user_bp.login'))
             login_user(user)
             flash("Logged in successfully!", "success")
             log_user_action(user.id, "Logged in")
@@ -86,6 +90,7 @@ def logout():
 @user_bp.route('/profile', methods=['GET', 'POST'])
 @login_required
 def profile():
+    warnings = Admin.get_user_warnings(current_user.id)
     form = ProfileUpdateForm()
     if form.validate_on_submit():
         try:
@@ -122,16 +127,7 @@ def profile():
         except Exception as e:
             print("Profile update error:", e)
             flash("An error occurred updating your profile.", "danger")
-    else:
-        
-        if request.method == 'GET':
-            form.email.data = current_user.email
-            form.phone_number.data = current_user.phone_number
-            form.address.data = current_user.address
-            form.age.data = current_user.age
-            form.user_image.data = current_user.user_image or 'default-user.png'
-    
-    return render_template('profile.html', form=form)
+    return render_template('profile.html', form=form, warnings=warnings)
 
 
 @user_bp.route('/create_invite', methods=['GET', 'POST'])

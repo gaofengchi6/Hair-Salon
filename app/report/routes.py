@@ -34,7 +34,7 @@ def can_post_report(user, prof_id):
     if not user:
         return False
     
-    if user.user_type in ['admin_appoint', 'admin_super']:
+    if user.user_type == 'admin':
         return True
 
     if user.user_type == 'client':
@@ -55,7 +55,7 @@ def can_edit_report(report, user):
     if not report or not user.is_authenticated:
         return False
 
-    if user.user_type in ['admin_appoint', 'admin_super']:
+    if user.user_type == 'admin':
         return True
 
     return report.writer_id == user.id

@@ -255,7 +255,7 @@ def show_appt_details(appt_id):
 def delete_appt(appt_id):
     """Delete a specific appointment and its the row on the records table that is linked with it"""
     if current_user.is_authenticated:
-        if current_user.user_type == "admin_appoint" or current_user.user_type == "admin_super":
+        if current_user.user_type == "admin":
             db = Database()
             try:
                 db.delete_from_table("salon_report", "appointment_id", appt_id)
@@ -282,7 +282,7 @@ def modify_appoint(appt_id):
     appt_owner2  = db.get_single_value("salon_appointment", "appointment_id", appt_id, "provider_name")[0]
     
     if current_user.is_authenticated:
-        if current_user.user_type == "admin_appoint" or current_user.user_type == "admin_super" or current_user.user_name == appt_owner1 or current_user.user_name == appt_owner2:
+        if current_user.user_type == "admin":
             
             user_action = "Modify Appointment"
             details = get_old_appt_details(db, appt_id)

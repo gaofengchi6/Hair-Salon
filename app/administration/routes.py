@@ -4,16 +4,14 @@ from models.database import db
 from . import admin_bp
 from app.user.user import User
 from app.administration.admin import Admin
-from .forms import EditMemberForm, AddMemberForm
+from .forms import EditMemberForm, AddMemberForm, WarnForm
 from flask_login import current_user, login_required
+
 
 
 @admin_bp.route('/admin', methods=['GET', 'POST'])
 @login_required
 def admin():
-    if not current_user.is_authenticated:
-        flash('You must be logged in.', 'danger')
-        return redirect(url_for('user_bp.login'))
 
     if current_user.user_type != 'admin':
         flash('Access restricted to administrators.', 'danger')
@@ -56,6 +54,7 @@ def members():
 def manage_admin_user():
     add_member_form = AddMemberForm()
     edit_member_form = EditMemberForm()
+    warn_form = WarnForm() 
     members = Admin.get_all_members()
     stats = {
         "total": len(members),
@@ -67,7 +66,7 @@ def manage_admin_user():
         'manage_admin_user.html',
         form=add_member_form,
         edit_form=edit_member_form,
-        members=members, stats=stats
+        members=members, stats=stats, warn_form=warn_form
     )
 
 @admin_bp.route('/admin_appoint', methods=['GET', 'POST'])
@@ -79,6 +78,7 @@ def manage_admin_appoint():
 def manage_admin_super():
     add_member_form = AddMemberForm()
     edit_member_form = EditMemberForm()
+    warn_form = WarnForm() 
     members = Admin.get_all_members()
     stats = {
         "total": len(members),
@@ -90,7 +90,7 @@ def manage_admin_super():
         'manage_admin_super.html',
         form=add_member_form,
         edit_form=edit_member_form,
-        members=members, stats=stats
+        members=members, stats=stats, warn_form=warn_form
     )
 
 @admin_bp.route('/add_member', methods=['GET', 'POST'])
@@ -215,16 +215,54 @@ def delete_appointment():
 
 @admin_bp.route('/add_report', methods=['GET', 'POST'])
 def add_report():
-    return redirect(url_for('report_bp.view_reports'))
-
-@admin_bp.route('/edit_report/<int:report_id>', methods=['GET', 'POST'])
-def edit_report(report_id):
-    
-    return redirect(url_for('report_bp.view_reports', prof_id=report_id))
-
-@admin_bp.route('/delete_report/<int:report_id>', methods=['GET','POST'])
-def delete_report(report_id):
-    return redirect(url_for('report_bp.view_reports', prof_id=report_id))
+    return redirect(url_for('main_bp.professionals'))
 
 
+@admin_bp.route('/edit_report', methods=['GET', 'POST'])
+def edit_report():
+    return redirect(url_for('main_bp.professionals'))
 
+
+@admin_bp.route('/delete_report', methods=['GET', 'POST'])
+def delete_report():
+    return redirect(url_for('main_bp.professionals'))
+@admin_bp.route('/warn_member', methods=['POST'])
+@login_required
+def warn_member():
+    form = WarnForm()
+    user_id = request.form.get('user_id')
+
+    if form.validate_on_submit() and user_id:
+        try:
+            user_id = int(user_id)  # Cast to integer
+            Admin.add_user_warning(user_id, form.warning_message.data, current_user.id)
+            flash('Warning issued successfully.', 'success')
+        except ValueError:
+            flash('Invalid user ID.', 'danger')
+    else:
+        flash('Please select a member and enter a warning message.', 'danger')
+
+    return redirect(url_for('admin_bp.admin'))
+
+@admin_bp.route('/view_warnings/<int:user_id>', methods=['GET', 'POST'])
+def view_warnings(user_id):
+    warnings = Admin.get_user_warnings(user_id)
+    print("Warnings passed to template:", warnings)
+    return render_template('warnings.html', warnings=warnings)
+
+@admin_bp.route('/block_member', methods=['GET', 'POST'])
+def block_member():
+    user_id = request.form.get('user_id')
+    if user_id:
+        with db.get_cursor() as cursor:
+            cursor.execute("""
+                UPDATE salon_user
+                SET access_level = 0
+                WHERE user_id = %s
+            """, (user_id,))
+            db.db_conn().commit()
+        flash('Member blocked successfully.', 'success')
+    else:
+        flash('No member selected.', 'danger')
+
+    return redirect(url_for('admin_bp.admin'))

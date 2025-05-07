@@ -76,5 +76,42 @@
         <button type="submit" class="btn btn-danger">Delete Member</button>
     </form>
     </fieldset>
+    <fieldset class="member-form-block">
+        <legend>Warn a Member</legend>
+        <form method="POST" action="{{ url_for('admin_bp.warn_member') }}">
+            {{ warn_form.hidden_tag() }}
+    
+            <label for="user_id">Choose a member:</label>
+            <select name="user_id" id="user_id" required>
+                <option value="" disabled selected>Select a member</option>
+                {% for member in members %}
+                    <option value="{{ member.user_id }}">{{ member.user_name }}</option>
+                {% endfor %}
+            </select>
+            <br><br>
+    
+            {{ warn_form.warning_message.label }}<br>
+            {{ warn_form.warning_message(rows=4, cols=40) }}<br><br>
+    
+            {{ warn_form.submit(class="btn btn-warning", value="Warn") }}
+        </form>
+    </fieldset>
+    
+    <fieldset class="member-form-block">
+        <legend>Block a Member</legend>
+        <form method="post" action="{{ url_for('admin_bp.block_member') }}">
+            <label for="block_user_id">Choose a member:</label>
+            <select name="user_id" id="block_user_id" required>
+                <option value="" disabled selected>Select a member</option>
+                {% for member in members %}
+                    <option value="{{ member.user_id }}">{{ member.user_name }}</option>
+                {% endfor %}
+            </select>
+            <br>
+            <button type="submit" class="btn btn-danger">Block Member</button>
+        </form>
+    </fieldset>
+    
+      
 </div>
 {% endblock %}

@@ -10,6 +10,9 @@
 <p><strong>Address:</strong> {{ current_user.address }}</p>
 <p><strong>Age:</strong> {{ current_user.age }}</p>
 <p><strong>Profile Image:</strong> <img src="{{ url_for('static', filename='profile_images/' + current_user.user_image) }}" alt="Profile Image" width="100"></p>
+<p id ="warn"><a href="{{ url_for('admin_bp.view_warnings', user_id=current_user.id) }}" class="btn">View My Warnings</a></p>
+
+
 
 {% if current_user.user_type == 'professional' %}
     <p><strong>Specialty:</strong> {{ current_user.speciality }}</p>

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block left_col %}
+<h2>Warnings</h2>
+{% endblock %}
+
+{% block right_col %}
+<div class="warnings-container">
+    {% if warnings %}
+    <table class="warnings-tables">
+        <thead class="thead-light">
+            <tr>
+                <th>Date</th>
+                <th>Message</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for warning in warnings %}
+            <tr>
+                <td>{{ warning[1].strftime('%Y-%m-%d') }}</td>
+                <td>{{ warning[0] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No warnings have been issued for this user.</p>
+    {% endif %}
+</div>
+{% endblock %}

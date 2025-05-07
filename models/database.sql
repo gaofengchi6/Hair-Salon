@@ -175,3 +175,12 @@ COMMIT;
 -- select COLUMN_NAME from ALL_TAB_COLUMNS where TABLE_NAME='SALON_APPOINTMENT';
 -- select COLUMN_NAME from ALL_TAB_COLUMNS where TABLE_NAME='SALON_REPORT';
 
+CREATE TABLE user_warning (
+    warning_id SERIAL PRIMARY KEY,
+    user_id INTEGER REFERENCES salon_user(user_id),
+    warning_message TEXT NOT NULL,
+    issued_by INTEGER REFERENCES salon_user(user_id), -- admin ID
+    warning_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
