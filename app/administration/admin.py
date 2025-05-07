@@ -68,19 +68,6 @@ class Admin:
         except Exception as e:
             print("Error fetching user ID:", e)
             return None
-    def create_member(user_name, password, email, user_type, phone_number, address, age, speciality, access_level, pay_rate):
-        try:
-            with db.get_cursor() as cursor:
-                cursor.execute("""
-                    INSERT INTO salon_user (user_name, password, email, user_type, phone_number, address, age, speciality, access_level, pay_rate)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-                """, (user_name, password, email, user_type, phone_number, address, age, speciality, access_level, pay_rate))
-                db.db_conn().commit()
-                return True
-        except Exception as e:
-            print("Error creating member:", e)
-            return False
-        
     def update_member(username, email, user_type, phone_number, address, age, speciality, access_level, pay_rate):
         try:
             with db.get_cursor() as cursor:
