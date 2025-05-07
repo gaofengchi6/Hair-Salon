@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}API Documentation{% endblock %}
+
+{% block left_col %}
+<h1>RESTful API Documentation</h1>
+<p>This page explains how to interact with the Hair Salon system using curl and token-based access.</p>
+<p>Some endpoints are public, while others require a <strong>JWT token</strong> from the <code>/api/login</code> route.
+</p>
+{% endblock %}
+
+{% block right_col %}
+<div class="endpoint">
+    <p>#save token generated as an environmental variable for updating </p>
+    <p>#and deleting appts</p>
+    <pre>export TOKEN=token generated </pre>
+</div>
+<div class="endpoint">
+    <h2>🔑 POST /api/login</h2>
+    <p>Login and receive a JWT token to use for protected API calls.</p>
+    <pre>
+curl  http://127.0.0.1:5008/api/login \
+  -X "POST" \
+  -H "Content-Type: application/json" \
+  -d '{"username": "youruser", "password": "yourpass"}'
+  </pre>
+</div>
+
+<div class="endpoint">
+    <h2>📋 GET /api/appointments</h2>
+    <p>Returns all appointments <strong>(no login required)</strong>.</p>
+    <pre>
+curl http://127.0.0.1:5008/api/appointments
+  </pre>
+    <div class="sample-data">
+        <p><strong>Sample Data:</strong></p>
+        <pre>
+        [
+            {
+            "approved": "requested",
+            "appt_id": 5,
+            "consumer_id": 14,
+            "consumer_name": "doritest",
+            "date": "Wed, 30 Apr 2025 00:00:00 GMT",
+            "price": 45,
+            "provider_id": 13,
+            "provider_name": "employee7",
+            "service_duration": 90,
+            "slot": "7-8",
+            "status": "open",
+            "venue": "room1"
+            }
+        ]
+        </pre>
+    </div>
+</div>
+
+<div class="endpoint">
+    <h2>👤 GET /api/appointments/user/&lt;user_id&gt;</h2>
+    <p>Returns all appointments where the user is a client or professional <strong>(no login required)</strong>.
+    </p>
+    <pre>
+curl http://127.0.0.1:5008/api/appointments/user/2
+  </pre>
+</div>
+
+<div class="endpoint">
+    <h2>📅 GET /api/appointments/user/&lt;user_id&gt;/&lt;appt_id&gt;</h2>
+    <p>Returns one appointment by ID. <strong>(no login required)</strong>.</p>
+    <pre>
+curl http://127.0.0.1:5008/api/appointments/user/2/7
+  </pre>
+</div>
+
+<div class="endpoint">
+    <h2>✏️ PUT /api/appointments/&lt;appt_id&gt;</h2>
+    <p><strong>(Requires JWT token)</strong> Admins only. Update an appointment.</p>
+    <pre>
+curl http://127.0.0.1:5008/api/appointments/5 \
+  -X "PUT" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"status": "cancelled", "venue": "room1"}'
+  </pre>
+</div>
+
+<div class="endpoint">
+    <h2>🗑️ DELETE /api/appointments/&lt;appt_id&gt;</h2>
+    <p><strong>(Requires JWT token)</strong> Admins only. Delete an appointment.</p>
+    <pre>
+curl http://127.0.0.1:5008/api/appointments/5 \
+  -X "DELETE" \
+  -H "Authorization: Bearer $TOKEN;"
+  </pre>
+</div>
+{% endblock %}

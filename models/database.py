@@ -90,6 +90,24 @@ class Database:
         self.close()
 
     # --------------------
+    def get_all_records_condition(self, table, cond):
+        '''Returns a list of all records from table under a condition'''
+        qry=f"""
+            SELECT * FROM {table} WHERE {cond}
+            """
+        self.cursor = self.get_cursor()
+
+        try:
+            self.cursor.execute(qry)
+            results = self.cursor.fetchall()
+            return results
+        except Exception as e:
+            print(e)
+        if self.cursor:
+            self.cursor.close()
+        self.close()
+        
+    # --------------------
     def get_single_record(self, table, col_name, cond):
         '''Returns an object based on the provided condition'''
         self.cursor = self.get_cursor()
@@ -226,7 +244,27 @@ class Database:
             print(e)
         if self.cursor:
             self.cursor.close()
-        self.close()    
+        self.close()
+
+    def get_records_with_condition(self, table, **kwargs):
+        '''
+        Returns a list of records from a table based on the provided conditions.
+        kwargs would be in the form of column_name=value
+        '''
+        self.cursor = self.get_cursor()
+        
+        conditions = " AND ".join([f"{k}='{v}'" for k, v in kwargs.items()])
+        print(conditions)
+        qry = f"SELECT * FROM {table} WHERE {conditions}"
+        
+        try:
+            self.cursor.execute(qry)
+            return self.cursor.fetchall()
+        except Exception as e:
+            print(e)
+        if self.cursor:
+            self.cursor.close()
+        self.close()
         
     def get_prof_reports(self, prof_id):
         '''Returns a list of reports based on the provided prof_id'''
