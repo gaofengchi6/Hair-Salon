@@ -33,6 +33,36 @@ nav {
     justify-content: space-evenly;
     
 }
+.flash-messages {
+    text-align: center;
+    margin-top: 1em;
+}
+
+.flash {
+    display: inline-block;
+    padding: 0.8em 1.5em;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 1em;
+    margin: 0.5em auto;
+}
+
+.flash.success {
+    background-color: #4CAF50; 
+}
+.flash.danger {
+    background-color: #f44336;
+    color: white;
+}
+.flash.warning {
+    background-color: #ff9800; 
+    color: black;
+}
+.flash.info {
+    background-color: #2196F3;
+    color: white;
+}
+
 main {
     flex: 11;
     display: flex;

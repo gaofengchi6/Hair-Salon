@@ -35,3 +35,4 @@ class InviteCode:
             result = cursor.fetchone()
             return result[0] if result else None
 
+
