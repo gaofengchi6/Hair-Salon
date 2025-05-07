@@ -5,7 +5,8 @@
 {% block left_col %}
     <section id="manage_appt">
         <!-- changes to either create appointment or modify appoinment -->
-        <form action="{{url_for('appoint_bp.appoint_home')}}" method="POST">
+        <!-- action="{{url_for('appoint_bp.appoint_home')}}" -->
+        <form method="POST">
             {{ appt_form.hidden_tag() }}
             <fieldset id="top_left_form">
                 <legend>**{{user_action}}</legend>
@@ -132,6 +133,7 @@
                 <section class="appt_form_row">
                     {{appt_form.submit(class="form_button")}}
                 </section>
+                
             </fieldset>
         </form>
             <section id="bottom_left_form" >
@@ -156,7 +158,8 @@
     <h2>LIST ALL APPOINTMENTS : {{nber_appt[0]}}</h2>
     <!-- should create appt_sort form -->
     <section id="appt_filter">
-        <form method="POST" action="{{ url_for('appoint_bp.appoint_home') }}">
+        <!-- action="{{ url_for('appoint_bp.appoint_home') }} -->
+        <form method="POST">
             {{ appt_form.hidden_tag() }}
             
             <div>

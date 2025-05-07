@@ -236,6 +236,7 @@ class Database:
         self.cursor = self.get_cursor()
         
         conditions = " AND ".join([f"{k}='{v}'" for k, v in kwargs.items()])
+        print(conditions)
         qry = f"SELECT * FROM {table} WHERE {conditions}"
         
         try:
