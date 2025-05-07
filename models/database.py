@@ -90,6 +90,24 @@ class Database:
         self.close()
 
     # --------------------
+    def get_all_records_condition(self, table, cond):
+        '''Returns a list of all records from table under a condition'''
+        qry=f"""
+            SELECT * FROM {table} WHERE {cond}
+            """
+        self.cursor = self.get_cursor()
+
+        try:
+            self.cursor.execute(qry)
+            results = self.cursor.fetchall()
+            return results
+        except Exception as e:
+            print(e)
+        if self.cursor:
+            self.cursor.close()
+        self.close()
+        
+    # --------------------
     def get_single_record(self, table, col_name, cond):
         '''Returns an object based on the provided condition'''
         self.cursor = self.get_cursor()

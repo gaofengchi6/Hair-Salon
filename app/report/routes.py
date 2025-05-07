@@ -33,6 +33,9 @@ def can_post_report(user, prof_id):
     """
     if not user:
         return False
+    
+    if user.user_type in ['admin_appoint', 'admin_super']:
+        return True
 
     if user.user_type == 'client':
         return db.has_appointment(user.id, prof_id)
@@ -41,6 +44,22 @@ def can_post_report(user, prof_id):
         return user.id == prof_id
 
     return False
+
+def can_edit_report(report, user):
+    '''
+    Returns True if:
+      - user is a client AND is the writer of the report
+      - OR user is a professional AND is looking at their own page
+      - OR user is an admin
+    '''
+    if not report or not user.is_authenticated:
+        return False
+
+    if user.user_type in ['admin_appoint', 'admin_super']:
+        return True
+
+    return report.writer_id == user.id
+
 
 @report_bp.route('/reports/<int:prof_id>', methods=['GET'])
 def view_reports(prof_id):
@@ -67,7 +86,7 @@ def add_report(prof_id):
     with professional. finally, allow professional to add report too (reply).
     '''
     if not can_post_report(current_user, prof_id):
-        flash('You’re not allowed to post here.', 'danger')
+        flash('Not allowed to post here.', 'danger')
         return redirect(url_for('report_bp.view_reports', prof_id=prof_id))
 
     form = AddReportForm()
@@ -78,11 +97,11 @@ def add_report(prof_id):
     # decide which appointment to tie this to
     if current_user.user_type == 'client':
         appt_id = db.get_appointment_id(current_user.id, prof_id)
-    else:  # professional replying on their own page
+    else:  # professional replying on their own page OR ADMIN
         appt_id = db.get_latest_appointment_for_provider(prof_id)
 
     if not appt_id:
-        flash('No appointment found to attach your report to.', 'danger')
+        flash('No appointment found to attach report to.', 'danger')
     else:
         db.add_report(appt_id, current_user.id, form.report_message.data)
         flash('Report submitted!', 'success')
@@ -103,7 +122,7 @@ def modify_report(prof_id, report_id):
     # fetch the report user wants to modify
     report = db.get_report_by_id(report_id)
 
-    if not report or report.writer_id != current_user.id:
+    if not can_edit_report(report, user):
         flash('Cannot modify this report.', 'danger')
         return redirect(url_for('report_bp.view_reports', prof_id=prof_id))
     
@@ -136,7 +155,7 @@ def delete_report(prof_id, report_id):
     Allows a user to delete a report they wrote.
     '''
     report = db.get_report_by_id(report_id)
-    if not report or report.writer_id != current_user.id:
+    if not can_edit_report(report, current_user):
         flash('Cannot delete this report.', 'danger')
     else:
         db.delete_report(report_id)
