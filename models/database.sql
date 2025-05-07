@@ -3,6 +3,8 @@ DROP TABLE IF EXISTS salon_service CASCADE;
 DROP TABLE IF EXISTS salon_report CASCADE;
 DROP TABLE IF EXISTS salon_appointment CASCADE;
 DROP TABLE IF EXISTS salon_user CASCADE;
+DROP TABLE IF EXISTS invite_code CASCADE;
+DROP TABLE IF EXISTS user_log CASCADE;
 
 -- SALON_USER TABLE
 CREATE TABLE salon_user (
@@ -102,8 +104,6 @@ CREATE TABLE salon_appointment (
     service_duration SMALLINT DEFAULT 1,
     price INTEGER DEFAULT 0,
     service_name text default 'hair wash',
-   
-
 
     FOREIGN KEY (consumer_id) REFERENCES salon_user(user_id),
     FOREIGN KEY (provider_id) REFERENCES salon_user(user_id)
