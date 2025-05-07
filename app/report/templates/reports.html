@@ -10,15 +10,14 @@
         {% for report in reports %}
         <div class="report-block">
             {% set writer = writers[report.report_id] %}
-            {% if current_user.is_authenticated and (report.writer_id == current_user.id or current_user.user_type in
-            ['admin_appoint', 'admin_super']) %}
+            {% if current_user.is_authenticated and (report.writer_id == current_user.id or current_user.user_type == 'admin') %}
             <p>[{{ writer.user_type }}: {{ writer.user_name }}]</p>
             {% endif %}
             <div class="report">
                 <span class="text">{{ report.report_message }}</span>
             </div>
             <div class="options">
-                {% if current_user.is_authenticated and report.writer_id == current_user.id %}
+                {% if current_user.is_authenticated and (report.writer_id == current_user.id or current_user.user_type == 'admin') %}
                 <a href="{{ url_for('report_bp.delete_report', prof_id=prof_id, report_id=report.report_id) }}"
                     onclick="return confirm('Are you sure you want to delete this report?');">
                     delete
