@@ -10,6 +10,8 @@ html, body {
     font-style: normal;
 }
 
+
+
 header {
     /* background-color: #1aa166; */
     color: white;
@@ -17,11 +19,13 @@ header {
     /* display: flex; */
     align-items: center;
     flex: 1;
-    background-color: #9370db;
+    background: linear-gradient(45deg, #6a0dad, #e6e6fa);
+    
 }
 
 nav a {
     margin: 0 10px;
+    /* margin-left: auto; */
     color: white;
     text-decoration: none;
     font-weight: bold;
@@ -33,9 +37,20 @@ nav {
     justify-content: space-evenly;
     
 }
+.user-logged-in {
+    background: linear-gradient(45deg, #edc2fc, #6a0dad); /* Purple to pink gradient */
+    display: inline-block;
+    padding: 5px 10px; /* Add some horizontal padding for better spacing */
+    border-radius: 8px; /* Rounded corners */
+    font-weight: bold;
+    font-size: 0.7em;
+    color: white; /* Ensure text is readable on the gradient */
+    text-align: center; /* Center-align the text */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Optional: Add a subtle shadow */
+}
 .flash-messages {
     text-align: center;
-    margin-top: 1em;
+    margin-top: 0.5em;
 }
 
 .flash {
@@ -73,6 +88,7 @@ main {
     flex: 1;
     margin: 10px;
     padding: 20px;
+    border-radius: 12px;
     background-color: #f8e1ff;
 }
 
@@ -81,6 +97,7 @@ main {
     width: 30%;
     margin: 10px;
     padding: 20px;
+    border-radius: 12px;
     background-color: #f8e1ff;
 }
 
@@ -298,6 +315,15 @@ a.btn-danger {
 .scroll {
     flex: 1;
     max-height: 350px;
+    overflow-y: auto;
+    background: linear-gradient(to bottom, rgba(147, 112, 219, 0.05), rgba(255, 182, 193, 0.1)); /* Gradient background */
+    padding: 20px;
+    border-radius: 5px;
+    border: 1px dashed rgba(147, 112, 219, 0.3);
+    box-shadow: 0 4px 8px rgba(147, 112, 219, 0.1); /* Subtle shadow */
+}
+.scroll-appt {
+    max-height: 900px;
     overflow-y: auto;
     background: linear-gradient(to bottom, rgba(147, 112, 219, 0.05), rgba(255, 182, 193, 0.1)); /* Gradient background */
     padding: 20px;
