@@ -12,6 +12,7 @@ def create_app():
     app.config['JWT_SECRET_KEY'] = "JWT_SECRET_KEY"
 
     jwt = JWTManager(app)
+    #db.run_sql_script('models/database.sql')
 
     
     app.config.from_object(Config)
@@ -36,7 +37,7 @@ def create_app():
     app.register_blueprint(appoint_bp, url_prefix='/appointment')
 
     app.register_blueprint(user_bp, url_prefix='/user')
-    app.register_blueprint(report_bp)
+    app.register_blueprint(report_bp, url_prefix='/professionals')
     app.register_blueprint(api_bp, url_prefix='/api')
     
     

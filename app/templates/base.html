@@ -10,27 +10,44 @@
 <body>
     <header>
         <div class="nav-message">
-            <nav>
-                <a href="{{ url_for('main_bp.home') }}" class="nav_link">Home</a>
-                <a href="{{ url_for('main_bp.professionals') }}" class="nav_link">Professionals</a>
-                <a href="{{ url_for('appoint_bp.appoint_home') }}" class="nav_link">Appointments</a>
-                <a href="{{ url_for('api_bp.docs') }}">API docs</a>
-                {% if current_user.is_authenticated %}
-                <a href="{{ url_for('user_bp.profile') }}" class="nav_link">Profile</a>
-                <a href="{{ url_for('user_bp.logout') }}" class="nav_link">Logout</a>
+            <div class="nav-container">
+                <nav>
+                    <a href="{{ url_for('main_bp.home') }}"
+                        class="nav_link {% if request.endpoint == 'main_bp.home' %}current{% endif %}">Home</a>
+                    <a href="{{ url_for('main_bp.professionals') }}"
+                        class="nav_link {% if request.endpoint and (request.endpoint.startswith('main_bp.professionals') or request.endpoint.startswith('report_bp.')) %}current{% endif %}">Professionals</a>
+                    <a href="{{ url_for('appoint_bp.appoint_home') }}"
+                        class="nav_link {% if request.endpoint and request.endpoint.startswith('appoint_bp.') %}current{% endif %}">Appointments</a>
+                    <a href="{{ url_for('api_bp.docs') }} "
+                        class="nav_link {% if request.endpoint and request.endpoint.startswith('api_bp.') %}current{% endif %}">API
+                        docs</a>
+                    {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('user_bp.profile') }}"
+                        class="nav_link {% if request.endpoint and (request.endpoint.startswith('user_bp.profile') or request.endpoint.startswith('admin_bp.')) %}current{% endif %}">Profile</a>
+                    <a href="{{ url_for('user_bp.logout') }}"
+                        class="nav_link {% if request.endpoint == 'user_bp.logout' %}current{% endif %}">Logout</a>
+
+                    {% else %}
+                    <a href="{{ url_for('user_bp.register') }}"
+                        class="nav_link {% if request.endpoint == 'user_bp.register' %}current{% endif %}">Register</a>
+                    <a href="{{ url_for('user_bp.login') }}"
+                        class="nav_link {% if request.endpoint == 'user_bp.login' %}current{% endif %}">Login</a>
+                    {% endif %}
+                    {% if current_user.user_type == 'admin' %}
+                    <a href="{{ url_for('user_bp.create_invite') }}"
+                        class="nav_link {% if request.endpoint == 'user_bp.create_invite' %}current{% endif %}">Create
+                        Invite Code</a>
+                    <a href="{{ url_for('user_bp.user_logs') }}"
+                        class="nav_link {% if request.endpoint == 'user_bp.user' %}current{% endif %}">User Logs</a>
+                    <a href="{{ url_for('admin_bp.admin') }}"
+                        class="nav_link {% if request.endpoint == 'admin_bp.admin' %}current{% endif %}">Admin</a>
+                    {% endif %}
+
+                </nav>
                 <div class="user-logged-in">
                     <p>Welcome, {{ current_user.user_name }}!</p>
                 </div>
-                {% else %}
-                <a href="{{ url_for('user_bp.register') }}" class="nav_link">Register</a>
-                <a href="{{ url_for('user_bp.login') }}" class="nav_link">Login</a>
-                {% endif %}
-                {% if current_user.user_type == 'admin' %}
-                <a href="{{ url_for('user_bp.create_invite') }}">Create Invite Code</a>
-                <a href="{{ url_for('user_bp.user_logs') }}">User Logs</a>
-                <a href="{{ url_for('admin_bp.admin') }}">Admin</a>
-                {% endif %}
-            </nav>
+            </div>
 
 
             <div class="flash-messages">
@@ -57,7 +74,8 @@
     </main>
     <footer>
     </footer>
-    {% block scripts %}{% endblock %}
+    {% block scripts %}
+    {% endblock %}
 </body>
 
 </html>

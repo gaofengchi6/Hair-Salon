@@ -13,16 +13,19 @@ html, body {
 
 
 header {
-    /* background-color: #1aa166; */
+    background: linear-gradient(135deg, #6a0dad 0%, #c084fc 100%);
     color: white;
-    padding: 2em;
-    /* display: flex; */
-    align-items: center;
-    flex: 1;
-    background: linear-gradient(45deg, #6a0dad, #e6e6fa);
-    
+    padding: 1.5em 2em;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
 }
-
+.nav-container {
+    position: relative;
+    width: 100%;
+}
 nav a {
     margin: 0 10px;
     /* margin-left: auto; */
@@ -30,23 +33,62 @@ nav a {
     text-decoration: none;
     font-weight: bold;
 }
+nav a.nav_link {
+    position: relative;
+    color: white;
+    font-weight: 600;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+}
+nav a.nav_link:hover,
+nav a.nav_link.current {
+    background-color: rgba(255, 255, 255, 0.2);
+    /* text-decoration: underline; */
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(255, 255, 255, 0.1);
+}
+nav a.nav_link::after {
+    content: '';
+    display: block;
+    height: 2px;
+    background: white;
+    transition: width 0.3s ease;
+    width: 0;
+    margin-top: 4px;
+}
+nav a.nav_link:hover::after,
+nav a.nav_link.current::after {
+    width: 100%;
+}
 
 nav {
     
     display: flex;
-    justify-content: space-evenly;
+    justify-content: center;
+    align-items: center;
+    gap: 2rem;
+    padding: 1rem 0;
+    position: relative;
+    flex-wrap: wrap;
     
 }
 .user-logged-in {
-    background: linear-gradient(45deg, #edc2fc, #6a0dad); /* Purple to pink gradient */
-    display: inline-block;
-    padding: 5px 10px; /* Add some horizontal padding for better spacing */
-    border-radius: 8px; /* Rounded corners */
-    font-weight: bold;
-    font-size: 0.7em;
-    color: white; /* Ensure text is readable on the gradient */
-    text-align: center; /* Center-align the text */
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Optional: Add a subtle shadow */
+    position: absolute;
+    right: 2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: linear-gradient(135deg, rgba(147,112,219,0.3), rgba(255,182,193,0.3));
+    backdrop-filter: blur(6px);
+    color: white;
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    white-space: nowrap;
 }
 .flash-messages {
     text-align: center;
