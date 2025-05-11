@@ -108,7 +108,7 @@ def add_member():
         access_level = form.access_level.data
         pay_rate = form.pay_rate.data
 
-        success = Admin.create_member(
+        success = User.create_user(
             user_name=username,
             password=password,
             email=email,
