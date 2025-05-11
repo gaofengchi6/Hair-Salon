@@ -2,98 +2,117 @@
 
 {% block title %}Register - Hair Salon{% endblock %}
 
-{% block right_col %}
-
-<form method="POST">
-    {{ form.hidden_tag() }}
-
-    <div>
-        {{ form.user_name.label }}<br>
-        {{ form.user_name(size=32) }}
-        {% for error in form.user_name.errors %}
-            <small style="color: red;">{{ error }}</small>
-        {% endfor %}
-    </div>
-
-    <div>
-        {{ form.email.label }}<br>
-        {{ form.email(size=32) }}
-        {% for error in form.email.errors %}
-            <small style="color: red;">{{ error }}</small>
-        {% endfor %}
-    </div>
-
-    <div>
-        {{ form.password.label }}<br>
-        {{ form.password(size=32) }}
-        {% for error in form.password.errors %}
-            <small style="color: red;">{{ error }}</small>
-        {% endfor %}
-    </div>
-
-    <div>
-        {{ form.age.label }}<br>
-        {{ form.age(size=32) }}
-        {% for error in form.age.errors %}
-            <small style="color: red;">{{ error }}</small>
-        {% endfor %}
-    </div>
-
-    <div>
-        {{ form.user_type.label }}<br>
-        {{ form.user_type() }}
-        {% for error in form.user_type.errors %}
-            <small style="color: red;">{{ error }}</small>
-        {% endfor %}
-    </div>
-
-    <div id="professional_fields" style="display: none;">
-        <div>
-            {{ form.address.label }}<br>
-            {{ form.address(size=32) }}
-            {% for error in form.address.errors %}
-                <small style="color: red;">{{ error }}</small>
-            {% endfor %}
-        </div>
-        
-        <div>
-            {{ form.phone_number.label }}<br>
-            {{ form.phone_number(size=32) }}
-            {% for error in form.phone_number.errors %}
-                <small style="color: red;">{{ error }}</small>
-            {% endfor %}
-        </div>
-        <div>
-            {{ form.invite_code.label }}<br>
-            {{ form.invite_code(size=32, placeholder="Optional") }}
-            {% for error in form.invite_code.errors %}
-                <small style="color: red;">{{ error }}</small>
-            {% endfor %}
-        </div>
-    </div>
-
-    <div>
-        {{ form.submit() }}
-    </div>
-</form>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const userTypeSelect = document.querySelector('select[name="user_type"]');
-            const proFields = document.getElementById('professional_fields');
+{% block left_col %}
+<div class="register-info-card">
+    <h2 class="info-title">Join Our Salon</h2>
+    <p class="info-text">Create an account to unlock our full range of services and personalized features. Registration takes just a minute.</p>
     
-            function toggleProFields() {
-                if (userTypeSelect.value === 'professional') {
-                    proFields.style.display = 'block';
-                } else {
-                    proFields.style.display = 'none';
-                }
-            }
+    <div class="account-types">
+        <h3>Account Types:</h3>
+        <div class="account-type client-account">
+            <h4>Client Account</h4>
+            <p>Book appointments, save preferences, and track your salon visits.</p>
+        </div>
+        <div class="account-type professional-account">
+            <h4>Professional Account</h4>
+            <p>For stylists and salon professionals to manage services and availability.</p>
+        </div>
+    </div>
     
-            userTypeSelect.addEventListener('change', toggleProFields);
-            toggleProFields();
-        });
-    </script>
+    <p class="info-footer">Already have an account? <a href="{{ url_for('user_bp.login') }}" class="info-link">Sign in here</a></p>
+</div>
 {% endblock %}
 
 
+{% block right_col %}
+<div class="register-form-container">
+    <h2 class="form-title">Register</h2>
+    <form method="POST" class="register-form">
+        {{ form.hidden_tag() }}
+
+        <div class="form-group">
+            {{ form.user_name.label(class="form-label") }}
+            {{ form.user_name(class="form-input", placeholder="Choose a username") }}
+            {% for error in form.user_name.errors %}
+                <small class="form-error">{{ error }}</small>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+            {{ form.email.label(class="form-label") }}
+            {{ form.email(class="form-input", placeholder="Enter your email") }}
+            {% for error in form.email.errors %}
+                <small class="form-error">{{ error }}</small>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+            {{ form.password.label(class="form-label") }}
+            {{ form.password(class="form-input", placeholder="Create a password") }}
+            {% for error in form.password.errors %}
+                <small class="form-error">{{ error }}</small>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+            {{ form.age.label(class="form-label") }}
+            {{ form.age(class="form-input", placeholder="Enter your age") }}
+            {% for error in form.age.errors %}
+                <small class="form-error">{{ error }}</small>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+            {{ form.user_type.label(class="form-label") }}
+            {{ form.user_type(class="form-select") }}
+            {% for error in form.user_type.errors %}
+                <small class="form-error">{{ error }}</small>
+            {% endfor %}
+        </div>
+
+        <div id="professional_fields" class="pro-fields">
+            <div class="form-group">
+                {{ form.address.label(class="form-label") }}
+                {{ form.address(class="form-input", placeholder="Enter your address") }}
+                {% for error in form.address.errors %}
+                    <small class="form-error">{{ error }}</small>
+                {% endfor %}
+            </div>
+            
+            <div class="form-group">
+                {{ form.phone_number.label(class="form-label") }}
+                {{ form.phone_number(class="form-input", placeholder="Enter phone number") }}
+                {% for error in form.phone_number.errors %}
+                    <small class="form-error">{{ error }}</small>
+                {% endfor %}
+            </div>
+            
+            <div class="form-group">
+                {{ form.invite_code.label(class="form-label") }}
+                {{ form.invite_code(class="form-input", placeholder="Enter invite code (optional)") }}
+                {% for error in form.invite_code.errors %}
+                    <small class="form-error">{{ error }}</small>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="form-actions">
+            {{ form.submit(class="btn btn-submit") }}
+        </div>
+    </form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const userTypeSelect = document.querySelector('select[name="user_type"]');
+        const proFields = document.getElementById('professional_fields');
+        
+        function toggleProFields() {
+            proFields.style.display = userTypeSelect.value === 'professional' ? 'block' : 'none';
+        }
+        
+        userTypeSelect.addEventListener('change', toggleProFields);
+        toggleProFields();
+    });
+</script>
+{% endblock %}
