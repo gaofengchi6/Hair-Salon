@@ -11,28 +11,24 @@
     <header>
         <div class="nav-message">
             <nav>
-                <a href="{{ url_for('main_bp.home') }}">Home</a>
-                <a href="{{ url_for('main_bp.professionals') }}">Professionals</a>
-                <a href="{{ url_for('appoint_bp.appoint_home') }}">Appointments</a>
-<<<<<<< HEAD
-                <a href="{{ url_for('admin_bp.admin') }}">Admin</a>
-=======
-                <a href="{{ url_for('api_bp.docs') }}">API</a>
->>>>>>> 49dc7e109423b28fcca9917d132c59c16f341ace
+                <a href="{{ url_for('main_bp.home') }}" class="nav_link">Home</a>
+                <a href="{{ url_for('main_bp.professionals') }}" class="nav_link">Professionals</a>
+                <a href="{{ url_for('appoint_bp.appoint_home') }}" class="nav_link">Appointments</a>
+                <a href="{{ url_for('api_bp.docs') }}">API docs</a>
                 {% if current_user.is_authenticated %}
-                <a href="{{ url_for('user_bp.profile') }}">Profile</a>
-                <a href="{{ url_for('user_bp.logout') }}">Logout</a>
+                <a href="{{ url_for('user_bp.profile') }}" class="nav_link">Profile</a>
+                <a href="{{ url_for('user_bp.logout') }}" class="nav_link">Logout</a>
                 <div class="user-logged-in">
                     <p>Welcome, {{ current_user.user_name }}!</p>
                 </div>
                 {% else %}
-                <a href="{{ url_for('user_bp.register') }}">Register</a>
-                <a href="{{ url_for('user_bp.login') }}">Login</a>
+                <a href="{{ url_for('user_bp.register') }}" class="nav_link">Register</a>
+                <a href="{{ url_for('user_bp.login') }}" class="nav_link">Login</a>
                 {% endif %}
                 {% if current_user.user_type == 'admin' %}
                 <a href="{{ url_for('user_bp.create_invite') }}">Create Invite Code</a>
                 <a href="{{ url_for('user_bp.user_logs') }}">User Logs</a>
-                <a href="{{ url_for('admin_bp.admin') }}">Admin</a> 
+                <a href="{{ url_for('admin_bp.admin') }}">Admin</a>
                 {% endif %}
             </nav>
 
