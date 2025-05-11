@@ -127,7 +127,7 @@
                         </div>
                         
                     {% endif %}
-                    {{appt_form.price(placeholder="enter service price" , class="form_field")}}
+                    {{appt_form.price(placeholder="price is set based on service type" , class="form_field")}}
                 </section>
                 <!-- display block and another for modify appt? -->
                 <section class="appt_form_row">
@@ -156,9 +156,7 @@
 
 {% block right_col %}
     <h2>LIST ALL APPOINTMENTS : {{nber_appt[0]}}</h2>
-    <!-- should create appt_sort form -->
     <section id="appt_filter">
-        <!-- action="{{ url_for('appoint_bp.appoint_home') }} -->
         <form method="POST">
             {{ appt_form.hidden_tag() }}
             
@@ -185,10 +183,15 @@
                 <p>Date: {{appt[3]}}</p>
                 <p>Slot: {{appt[4]}}</p>
                 <p>Status: {{appt[1]}}</p>
-
-                <p><a href="{{url_for('appoint_bp.show_appt_details', appt_id=appt[0])}}">show details</a></p>
-                <p><a href="{{url_for('appoint_bp.modify_appoint', appt_id=appt[0])}}">MODIFY</a></p>
-                <P><a href="{{url_for('appoint_bp.delete_appt', appt_id=appt[0])}}">DELETE</a></P>
+                {% if current_user.user_type == 'admin' or current_user.user_name == appt[8] %}
+                    <p><a href="{{url_for('appoint_bp.show_appt_details', appt_id=appt[0])}}">show details</a></p>
+                {% endif %}
+                {% if current_user.user_name == appt[8] %}
+                    <p><a href="{{url_for('appoint_bp.modify_appoint', appt_id=appt[0])}}">MODIFY</a></p>
+                {% endif %}
+                {% if current_user.user_type == 'admin' %}
+                    <P><a href="{{url_for('appoint_bp.delete_appt', appt_id=appt[0])}}">DELETE</a></P>
+                {% endif %}
             </section>
         {% endfor %}
     </section>
@@ -199,33 +202,44 @@
     document.addEventListener("DOMContentLoaded", function() {
         const dateField = document.querySelector("#appt_date");
         const slotsField = document.querySelector("#slots");
-        console.log("Date field:", dateField);
-        // Disable slots field initially
+       
         slotsField.disabled = true;
 
         dateField.addEventListener("change", function() {
             const selectedDate = dateField.value;
+            if (selectedDate < new Date().toISOString().split("T")[0]) {
+                alert("Please select a date that is today or in the future.");
+                dateField.value = "";
+                slotsField.disabled = true;
+                return;
+            }
+            const selectedDay = new Date(selectedDate).getDay();
+            if (selectedDay === 6 || selectedDay === 2) {
+                alert("Salon is closed on Wednesdays and Sundays.");
+                dateField.value = "";
+                slotsField.disabled = true;
+                return;
+            }
             if (selectedDate) {
                 fetch("{{ url_for('appoint_bp.update_slots') }}", {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json"
                     },
-                    body: JSON.stringify({ appt_date: selectedDate }) // Send the selected date
+                    body: JSON.stringify({ appt_date: selectedDate }) // look at me sending the selected date
                 })
                 .then(response => response.json())
                     
                 .then(data => {
                     if (data.slots) {
-                        console.log("Slots:", data.slots);
-                        slotsField.innerHTML = ""; // Clear existing options
+                        slotsField.innerHTML = ""; // clear existing options
                         data.slots.forEach(slot => {
                             const option = document.createElement("option");
                             option.value = slot;
                             option.textContent = slot;
                             slotsField.appendChild(option);
                         });
-                        slotsField.disabled = false; // Enable slots field
+                        slotsField.disabled = false; // enable slots field
                     } else {
                         alert(data.error || "Failed to fetch slots.");
                     }

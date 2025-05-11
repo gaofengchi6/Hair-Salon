@@ -13,7 +13,9 @@ class appt_forms(FlaskForm):
     employees = db.get_salon_employees()
     Today = datetime.today()
     slot_list = []
-#    still need validation for the appt_date to check if its a present date or future date
+
+   
+    #    still need validation for the appt_date to check if its a present date or future date
     filter = RadioField(
         label="Filter:",
         choices=[("All", "All"), ("open", "open"), ("cancelled", "cancelled"), ("closed", "closed")],
@@ -34,11 +36,18 @@ class appt_forms(FlaskForm):
             lambda form, field: "Date cannot be in the past." if field.data and field.data < datetime.today().date() else None
         ]
     )
-    slots = SelectField(label="Slots:", choices=slot_list, validators=[DataRequired()])
+   
+    slots = SelectField(
+        label="Slots:", 
+        choices=slot_list, 
+        validators=[
+            DataRequired()
+        ] 
+        )
     attendee = SelectField(label="Attendee:", choices=[(emp[0], emp[0]) for emp in employees], validators=[DataRequired()])
     service_name = SelectField(label="Service:", choices=["dreads retwist", "buzzcut", "braids", "twisting", "blowdry", "bald core", "dyeing"], validators=[DataRequired()])
     duration = IntegerField(label="Duration (min):", validators=[DataRequired(), NumberRange(min=10, max=60)])
-    price = IntegerField(label="Price:", validators=[DataRequired(), NumberRange(min=10, max=2500)])
+    price = IntegerField(label="Price:", render_kw={"disabled": True})
     submit = SubmitField('Create Appointment')
 
     def is_weekday(self):
@@ -72,7 +81,6 @@ class modify_appt(FlaskForm):
     slot_list = []
 
     def set_old_fields(self, **old_appt):
-        # super().__init__(formdata)
         if old_appt:
             self.status.default = old_appt.get('status')
             self.venue.default= old_appt.get('venue')
@@ -99,11 +107,8 @@ class modify_appt(FlaskForm):
     attendee = SelectField(label="attendee:", choices=[(emp[0], emp[0]) for emp in employees], validators=[DataRequired()])
     service_name = SelectField(label="service_name:", choices=["dreads retwist", "buzzcut", "braids", "twisting", "blowdry", "bald core", "dyeing"], validators=[DataRequired()])
     duration = IntegerField(label="dur(min)", validators=[DataRequired(), NumberRange(min=10, max=60)])
-    price = IntegerField(label="price:", validators=[DataRequired(), NumberRange(min=10, max=2500)])
+    price = IntegerField(label="price:", validators=[NumberRange(min=10, max=2500)], render_kw={"disabled": True})
     submit = SubmitField('Modify Appointment')
-
-    # what if the old_Appt does not have some of the valeus since it come from the db
-    # best to create some emplyt default values
     
 
     def is_weekday(self):
