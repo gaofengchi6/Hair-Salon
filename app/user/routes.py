@@ -28,7 +28,7 @@ def log_user_action(user_id, action):
             db.db_conn().commit()
     except Exception as e:
         print("Log error:", e)
-        
+
 # Registration
 
 @user_bp.route('/register', methods=['GET', 'POST'])

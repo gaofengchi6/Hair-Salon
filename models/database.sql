@@ -106,8 +106,8 @@ CREATE TABLE salon_appointment (
     price INTEGER DEFAULT 0,
     service_name text default 'hair wash',
 
-    FOREIGN KEY (consumer_id) REFERENCES salon_user(user_id),
-    FOREIGN KEY (provider_id) REFERENCES salon_user(user_id)
+    FOREIGN KEY (consumer_id) REFERENCES salon_user(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (provider_id) REFERENCES salon_user(user_id) ON DELETE CASCADE
 );
 
 
@@ -131,8 +131,8 @@ CREATE TABLE salon_report (
     writer_id INT NOT NULL,
     report_message VARCHAR(255),
     date_report DATE DEFAULT CURRENT_DATE,
-    FOREIGN KEY (appointment_id) REFERENCES salon_appointment(appointment_id),
-    FOREIGN KEY (writer_id) REFERENCES salon_user(user_id)
+    FOREIGN KEY (appointment_id) REFERENCES salon_appointment(appointment_id) ON DELETE CASCADE,
+    FOREIGN KEY (writer_id) REFERENCES salon_user(user_id) ON DELETE CASCADE
 );
 
    

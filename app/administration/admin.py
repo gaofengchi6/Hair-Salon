@@ -7,6 +7,7 @@ class Admin:
         try:
             with db.get_cursor() as cursor:
                 cursor.execute("DELETE FROM salon_user WHERE user_name = %s", (member_user_name,))
+                
                 db.db_conn().commit()
                 return True
         except Exception as e:
@@ -59,15 +60,6 @@ class Admin:
             print("Error fetching user info:", e)
             return None
 
-    def get_id():
-        try:
-            with db.get_cursor() as cursor:
-                cursor.execute("SELECT user_id FROM salon_user WHERE email = %s", ('current_user_email',))
-                result = cursor.fetchone()
-                return result['user_id'] if result else None
-        except Exception as e:
-            print("Error fetching user ID:", e)
-            return None
     def update_member(username, email, user_type, phone_number, address, age, speciality, access_level, pay_rate):
         try:
             with db.get_cursor() as cursor:

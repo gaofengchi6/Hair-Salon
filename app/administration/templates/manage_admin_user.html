@@ -12,6 +12,8 @@
     </ul>
 </div>
 <a href="{{ url_for('admin_bp.members') }}" class="link-btn">View All Members</a>
+<a href="{{ url_for('admin_bp.admin_logs') }}" class="link-btn">View Admin Logs</a>
+<a href="{{ url_for('user_bp.user_logs') }}" class="link-btn {% if request.endpoint == 'user_bp.user_logs' %}active{% endif %}">User Logs</a>
 
 {% endblock %}
 
