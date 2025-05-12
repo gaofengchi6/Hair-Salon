@@ -196,6 +196,7 @@
 {% endblock %}
 
 {% block scripts %}
+{{ super() }}
 <script>
     document.addEventListener("DOMContentLoaded", function () {
         const dateField = document.querySelector("#appt_date");

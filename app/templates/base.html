@@ -9,46 +9,46 @@
 
 <body>
     <header>
-        <div class="nav-message">
-            <div class="nav-container">
-                <nav>
+        <div class="nav-container">
+            <button class="nav-toggle" aria-label="Toggle navigation">
+                ☰
+            </button>
+            <div class="nav-message">
+                <nav class="nav-menu">
                     <a href="{{ url_for('main_bp.home') }}"
-                        class="nav_link {% if request.endpoint == 'main_bp.home' %}current{% endif %}">Home</a>
+                        class="{% if request.endpoint == 'main_bp.home' %}active{% endif %}">Home</a>
                     <a href="{{ url_for('main_bp.professionals') }}"
-                        class="nav_link {% if request.endpoint and (request.endpoint.startswith('main_bp.professionals') or request.endpoint.startswith('report_bp.')) %}current{% endif %}">Professionals</a>
+                        class="{% if request.endpoint == 'main_bp.professionals' %}active{% endif %}">Professionals</a>
                     <a href="{{ url_for('appoint_bp.appoint_home') }}"
-                        class="nav_link {% if request.endpoint and request.endpoint.startswith('appoint_bp.') %}current{% endif %}">Appointments</a>
-                    <a href="{{ url_for('api_bp.docs') }} "
-                        class="nav_link {% if request.endpoint and request.endpoint.startswith('api_bp.') %}current{% endif %}">API
-                        docs</a>
+                        class="{% if request.endpoint == 'appoint_bp.appoint_home' %}active{% endif %}">Appointments</a>
+                    <a href="{{ url_for('api_bp.docs') }}"
+                        class="{% if request.endpoint == 'api_bp.docs' %}active{% endif %}">API</a>
                     {% if current_user.is_authenticated %}
                     <a href="{{ url_for('user_bp.profile') }}"
-                        class="nav_link {% if request.endpoint and (request.endpoint.startswith('user_bp.profile') or request.endpoint.startswith('admin_bp.')) %}current{% endif %}">Profile</a>
-                    <a href="{{ url_for('user_bp.logout') }}"
-                        class="nav_link {% if request.endpoint == 'user_bp.logout' %}current{% endif %}">Logout</a>
-
+                        class="{% if request.endpoint == 'user_bp.profile' %}active{% endif %}">Profile</a>
+                    <a href="{{ url_for('user_bp.logout') }}">Logout</a>
                     {% else %}
                     <a href="{{ url_for('user_bp.register') }}"
-                        class="nav_link {% if request.endpoint == 'user_bp.register' %}current{% endif %}">Register</a>
+                        class="{% if request.endpoint == 'user_bp.register' %}active{% endif %}">Register</a>
                     <a href="{{ url_for('user_bp.login') }}"
-                        class="nav_link {% if request.endpoint == 'user_bp.login' %}current{% endif %}">Login</a>
+                        class="{% if request.endpoint == 'user_bp.login' %}active{% endif %}">Login</a>
                     {% endif %}
                     {% if current_user.user_type == 'admin' %}
                     <a href="{{ url_for('user_bp.create_invite') }}"
-                        class="nav_link {% if request.endpoint == 'user_bp.create_invite' %}current{% endif %}">Create
-                        Invite Code</a>
+                        class="{% if request.endpoint == 'user_bp.create_invite' %}active{% endif %}">Create Invite
+                        Code</a>
                     <a href="{{ url_for('user_bp.user_logs') }}"
-                        class="nav_link {% if request.endpoint == 'user_bp.user' %}current{% endif %}">User Logs</a>
+                        class="{% if request.endpoint == 'user_bp.user_logs' %}active{% endif %}">User Logs</a>
                     <a href="{{ url_for('admin_bp.admin') }}"
-                        class="nav_link {% if request.endpoint == 'admin_bp.admin' %}current{% endif %}">Admin</a>
+                        class="admin-link {% if request.endpoint == 'admin_bp.admin' %}active{% endif %}">Admin</a>
                     {% endif %}
-
                 </nav>
+                {% if current_user.is_authenticated %}
                 <div class="user-logged-in">
                     <p>Welcome, {{ current_user.user_name }}!</p>
                 </div>
+                {% endif %}
             </div>
-
 
             <div class="flash-messages">
                 {% with messages = get_flashed_messages(with_categories=true) %}
@@ -59,10 +59,8 @@
                 {% endif %}
                 {% endwith %}
             </div>
-
         </div>
     </header>
-
     <main>
         <div class="left-col">
             {% block left_col %}{% endblock %}
@@ -75,7 +73,9 @@
     <footer>
     </footer>
     {% block scripts %}
+    <script src="{{ url_for('static', filename='scripts/navtoggle.js') }}"></script>
     {% endblock %}
+
 </body>
 
 </html>
