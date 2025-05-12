@@ -78,7 +78,7 @@ def update_appointment(appt_id):
     data = request.get_json()
     user_id = int(get_jwt_identity())
     user = User.get_by_id(user_id)
-    if not user or user.user_type not in ["admin_super", "admin_appoint"]:
+    if not user or user.user_type != "admin":
         return jsonify({"msg": "Admin access required"}), 403
 
     appointment = db.get_single_record("salon_appointment", "appointment_id", appt_id)
@@ -86,7 +86,7 @@ def update_appointment(appt_id):
         return jsonify({"msg": "Appointment not found"}), 404
 
     # update happens here:
-    db.update_record("salon_appointment", appt_id, data)
+    db.update_table("salon_appointment", "status", data.get("status"), "appointment_id", appt_id)
     return jsonify({"msg": "Appointment updated successfully"}), 200
 
 @api_bp.route('/appointments/<int:appt_id>', methods=['DELETE'])
@@ -97,7 +97,7 @@ def delete_appointment(appt_id):
     """
     user_id = int(get_jwt_identity())
     user = User.get_by_id(user_id)
-    if not user or user.user_type not in ["admin_super", "admin_appoint"]:
+    if not user or user.user_type != "admin":
         return jsonify({"msg": "Admin access required"}), 403
 
     appointment = db.get_single_record("salon_appointment", "appointment_id", appt_id)
@@ -105,7 +105,7 @@ def delete_appointment(appt_id):
         return jsonify({"msg": "Appointment not found"}), 404
 
     # delete happens here:
-    db.delete_record("salon_appointment", appt_id)
+    db.delete_from_table("salon_appointment", "appointment_id", appt_id)
     return jsonify({"msg": "Appointment deleted successfully"}), 200
 
 @api_bp.route('/docs')

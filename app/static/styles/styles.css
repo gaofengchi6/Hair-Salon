@@ -90,8 +90,6 @@ nav a.admin-link.active {
     animation: none;
 }
 
-
-
 @keyframes pulse {
     0% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7); }
     70% { box-shadow: 0 0 0 10px rgba(255, 107, 107, 0); }
@@ -99,11 +97,8 @@ nav a.admin-link.active {
 }
 
 .user-logged-in {
-    position: absolute;
-    right: 2rem;
-    top: 50%;
-    transform: translateY(-50%);
-    background: linear-gradient(135deg, rgba(147,112,219,0.3), rgba(255,182,193,0.3));
+    margin: 0 auto;
+    background: linear-gradient(135deg, rgba(147, 112, 219, 0.3), rgba(255, 182, 193, 0.3));
     backdrop-filter: blur(6px);
     color: white;
     padding: 0.4rem 1rem;
@@ -112,6 +107,8 @@ nav a.admin-link.active {
     font-weight: 500;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
     white-space: nowrap;
+    text-align: center;
+    display: inline-block;
 }
 
 .flash-messages {
@@ -198,6 +195,11 @@ main {
 
     .nav-toggle {
         display: block; 
+    }
+    .nav-message {
+        display: flex;
+        align-items: center;
+        gap: 1em; /* Add spacing between nav links and user info */
     }
 }
 footer {
