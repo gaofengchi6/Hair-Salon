@@ -388,7 +388,7 @@ class Database:
         SELECT appointment_id
             FROM salon_appointment
         WHERE provider_id = %s
-        ORDER BY appointment_date DESC
+        ORDER BY date_appoint DESC
         LIMIT 1
         '''
         with self.__connection.cursor() as curr:
