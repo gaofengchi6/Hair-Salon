@@ -33,7 +33,7 @@ CREATE TABLE invite_code (
 );
 
 -- invite code
-INSERT INTO invite_code (code, user_type, max_uses, active)
+INSERT INTO invite_code (code, speciality, max_uses, active)
 VALUES ('PRO12345', 'professional', 1, TRUE);
 
 
