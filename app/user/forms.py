@@ -4,14 +4,14 @@ from wtforms.validators import DataRequired, Email, Length, NumberRange, Optiona
 
 class RegistrationForm(FlaskForm):
     user_name = StringField('Username', validators=[DataRequired(), Length(min=2, max=15)])
-    email = StringField('Email', validators=[DataRequired(), Email()])
+    email = StringField('Email', validators=[DataRequired(), Email(), Length(max=120)])
     password = PasswordField('Password', validators=[DataRequired()])
     age = IntegerField('Age', validators=[Optional(), NumberRange(min=18, max=100, message="Age must be between 18 and 100.")])
     user_type = SelectField('User Type', choices=[('client', 'Client'), ('professional', 'Professional')])
     
  
     address = StringField('Address', validators=[Optional()])
-    phone_number = StringField('Phone Number', validators=[Optional()])
+    phone_number = StringField('Phone Number', validators=[Optional(), Length(max=15)])
     invite_code = StringField('Invite Code', validators=[Optional()])
     
     submit = SubmitField('Sign Up')

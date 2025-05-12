@@ -1,14 +1,33 @@
 {% extends "base.html" %}
+
 {% block title %}Activate Account{% endblock %}
+{% block left_col %}
+    <p class="info-text">Activate and join us!</p>
+    
+{% endblock %}
 
 {% block right_col %}
-<h2>Activate Your Professional Account</h2>
-<form method="POST">
-    {{ form.hidden_tag() }}
-    <div>
-        {{ form.invite_code.label }}<br>
-        {{ form.invite_code(size=32) }}
-    </div>
-    <div>{{ form.submit() }}</div>
-</form>
+<div class="activation-form-container">
+    <h2 class="form-title">Activate Your Professional Account</h2>
+    <p class="form-description">Enter your invitation code below to activate your professional account and start offering services.</p>
+    
+    <form method="POST" class="activation-form">
+        {{ form.hidden_tag() }}
+        
+        <div class="form-group">
+            {{ form.invite_code.label(class="form-label") }}
+            {{ form.invite_code(class="form-input", placeholder="Enter your invitation code") }}
+            {% if form.invite_code.errors %}
+                {% for error in form.invite_code.errors %}
+                    <small class="form-error">{{ error }}</small>
+                {% endfor %}
+            {% endif %}
+        </div>
+        
+        <div class="form-actions">
+            {{ form.submit(class="btn btn-activate-acc") }}
+        </div>
+    </form>
+    
+</div>
 {% endblock %}
