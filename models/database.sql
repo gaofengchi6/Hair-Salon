@@ -49,8 +49,11 @@ CREATE TABLE user_log (
 -- admin: Frankie123456
 -- passord: 654321
 
+
+
+
 -- user example: Joe321
--- password: 123456
+-- password: 654321
  
 ----------- Clients (customers) ---------------------------[3 6]  
 INSERT INTO SALON_USER ( user_type ,access_level , user_name   ,email ,  password, phone_number, address, age )

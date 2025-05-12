@@ -3,40 +3,77 @@
 {% block title %}Profile - Hair Salon{% endblock %}
 
 {% block left_col %}
-<h2>Profile Information</h2>
-<p><strong>Username:</strong> {{ current_user.user_name }}</p>
-<p><strong>Email:</strong> {{ current_user.email }}</p>
-<p><strong>Phone Number:</strong> {{ current_user.phone_number }}</p>
-<p><strong>Address:</strong> {{ current_user.address }}</p>
-<p><strong>Age:</strong> {{ current_user.age }}</p>
-<p><strong>Profile Image:</strong> <img src="{{ url_for('static', filename='profile_images/' + current_user.user_image) }}" alt="Profile Image" width="100"></p>
-<p id ="warn"><a href="{{ url_for('admin_bp.view_warnings', user_id=current_user.id) }}" class="btn">View My Warnings</a></p>
+<div class="profile-info-card">
+    <h2 class="profile-info-title">Your Profile</h2>
+    <p class="profile-info-text">Manage your personal information and view your account details here. Keep your profile updated to ensure the best salon experience.</p>
+    
+    <div class="profile-details">
+        <p><strong>Username:</strong> {{ current_user.user_name }}</p>
+        <p><strong>Email:</strong> {{ current_user.email }}</p>
+        <p><strong>Phone Number:</strong> {{ current_user.phone_number }}</p>
+        <p><strong>Address:</strong> {{ current_user.address }}</p>
+        <p><strong>Age:</strong> {{ current_user.age }}</p>
+        <p><strong>Profile Image:</strong> <img src="{{ url_for('static', filename='profile_images/' + current_user.user_image) }}" alt="Profile Image" class="profile-image"></p>
+    </div>
 
-
-
-{% if current_user.user_type == 'professional' %}
-    <p><strong>Specialty:</strong> {{ current_user.speciality }}</p>
-    {% if not current_user.active %}
-        <p><strong>Status:</strong> Inactive</p>
-        <p><a href="{{ url_for('user_bp.activate_professional') }}">Activate using code</a></p>
-    {% else %}
-        <p><strong>Status:</strong> Active</p>
-        <p><strong>Pay Rate:</strong> ${{ current_user.pay_rate }}</p>
+    {% if current_user.user_type == 'professional' %}
+    <div class="professional-info">
+        <p><strong>Specialty:</strong> <span class="speciality-tag">{{ current_user.speciality }}</span></p>
+        {% if not current_user.active %}
+            <p class="status-inactive"><strong>Status:</strong> Inactive</p>
+            <a href="{{ url_for('user_bp.activate_professional') }}" class="btn btn-activate">Activate Account</a>
+        {% else %}
+            <p class="status-active"><strong>Status:</strong> Active</p>
+            <p><strong>Pay Rate:</strong> $<span class="pay-rate">{{ current_user.pay_rate }}</span></p>
+        {% endif %}
+    </div>
     {% endif %}
-{% endif %}
+</div>
 {% endblock %}
 
 {% block right_col %}
-<h2>Update Profile</h2>
-<form method="POST" enctype="multipart/form-data">
-    {{ form.hidden_tag() }}
-    <p>{{ form.email.label }}<br>{{ form.email }}</p>
-    <p>{{ form.phone_number.label }}<br>{{ form.phone_number }}</p>
-    <p>{{ form.address.label }}<br>{{ form.address }}</p>
-    <p>{{ form.age.label }}<br>{{ form.age }}</p>
-    <p>{{ form.user_image.label }}<br>{{ form.user_image }}</p>
-    <p>{{ form.submit }}</p>
-</form>
-<p><a href="{{ url_for('user_bp.change_password') }}">Change Password</a></p>
-
+<div class="profile-form-container">
+    <h2 class="form-title">Update Profile</h2>
+    <form method="POST" enctype="multipart/form-data" class="profile-form">
+        {{ form.hidden_tag() }}
+        
+        <div class="form-group">
+            {{ form.email.label(class="form-label") }}
+            {{ form.email(class="form-input", value=current_user.email) }}
+        </div>
+        
+        <div class="form-group">
+            {{ form.phone_number.label(class="form-label") }}
+            {{ form.phone_number(class="form-input", value=current_user.phone_number) }}
+        </div>
+        
+        <div class="form-group">
+            {{ form.address.label(class="form-label") }}
+            {{ form.address(class="form-input", value=current_user.address) }}
+        </div>
+        
+        <div class="form-group">
+            {{ form.age.label(class="form-label") }}
+            {{ form.age(class="form-input", value=current_user.age) }}
+        </div>
+        
+        <div class="form-group">
+            {{ form.user_image.label(class="form-label") }}
+            <div class="file-input-wrapper">
+                {{ form.user_image(class="form-file-input") }}
+                <div class="file-input-display">
+                    Current: {{ current_user.user_image }}
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-actions">
+            {{ form.submit(class="btn btn-submit") }}
+        </div>
+    </form>
+    
+    <div class="form-footer">
+        <a href="{{ url_for('user_bp.change_password') }}" class="btn btn-change-password">Change Password</a>
+    </div>
+</div>
 {% endblock %}

@@ -10,7 +10,8 @@
     {% for p in profs %}
     <div class="prof-block">
         <div class="info">
-            <img src="{{ p.user_image }}" alt="profile picture of professional">
+            <img src="{{ url_for('static', filename='profile_images/' + p.user_image) }}"
+                alt="profile picture of professional">
             <p>ID: {{ p.id }}</p>
         </div>
         <div class="speciality">
