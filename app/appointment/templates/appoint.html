@@ -172,19 +172,6 @@
         </form>
     </section>
 
-        <div>
-            {{ appt_form.filter.label }}
-            {{ appt_form.filter }}
-        </div>
-
-        <div>
-            {{ appt_form.sort.label }}
-            {{ appt_form.sort }}
-        </div>
-
-        <input type="submit" value="Apply filter">
-    </form>
-</section>
 <div class="scroll-appt">
     <section id="appt_lists">
         {% for appt in appointments %}
@@ -195,14 +182,15 @@
                 <p>Date: {{appt[3]}}</p>
                 <p>Slot: {{appt[4]}}</p>
                 <p>Status: {{appt[1]}}</p>
-                {% if current_user.user_type == 'admin' or current_user.user_name == appt[8] %}
-                    <p><a href="{{url_for('appoint_bp.show_appt_details', appt_id=appt[0])}}">show details</a></p>
-                {% endif %}
-                {% if current_user.user_name == appt[8] %}
-                    <p><a href="{{url_for('appoint_bp.modify_appoint', appt_id=appt[0])}}">MODIFY</a></p>
-                {% endif %}
+
                 {% if current_user.user_type == 'admin' %}
+                    <p><a href="{{url_for('appoint_bp.show_appt_details', appt_id=appt[0])}}">show details</a></p>
+                    <p><a href="{{url_for('appoint_bp.modify_appoint', appt_id=appt[0])}}">MODIFY</a></p>
                     <P><a href="{{url_for('appoint_bp.delete_appt', appt_id=appt[0])}}">DELETE</a></P>
+                {% elif current_user.user_name == appt[8] or current_user.user_name == appt[9] %}
+                    <p><a href="{{url_for('appoint_bp.show_appt_details', appt_id=appt[0])}}">show details</a></p>
+                    <p><a href="{{url_for('appoint_bp.modify_appoint', appt_id=appt[0])}}">MODIFY</a></p>
+
                 {% endif %}
             </section>
         {% endfor %}

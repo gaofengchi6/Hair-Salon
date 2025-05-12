@@ -221,36 +221,45 @@ def appoint_home():
 def show_appt_details(appt_id):
     """Display detailed information about a specific appointment."""
     db = Database()
+    
     user_action = "Create Appointment"
     form = appt_forms()
     appt_fetch = fetch_appointments(db, form.filter.data, form.sort.data)
     if request.method == "POST":
-        if form.validate_on_submit():
-            details = process_appt_form(db, form)
-            good_slot_check = slot_check(form)
-            if not good_slot_check:
-                flash("The selected slot is not available. Please choose another slot.", "danger")
-                return redirect(url_for("appoint_bp.appoint_home"))
-            if details and good_slot_check:
-                if not is_valid_slotProvider(db, form):
-                    flash("The selected slot for this provider is already taken. Please choose another slot.", "danger")
+        if current_user.is_authenticated:
+           
+            if form.validate_on_submit():
+                details = process_appt_form(db, form)
+                good_slot_check = slot_check(form)
+                if not good_slot_check:
+                    flash("The selected slot is not available. Please choose another slot.", "danger")
                     return redirect(url_for("appoint_bp.appoint_home"))
-            
-                try:
-                    db.insert_into_table("salon_appointment", **details)
-                    appt_fetch = fetch_appointments(db, form.filter.data, form.sort.data)
-                except Exception as e:
-                    abort(404, e)
-                flash("successfully created your appointment", "success")
-                return [
-                    appt_fetch[0],
-                    appt_fetch[1],
-                    user_action,
-                    form
-                ]
+                if details and good_slot_check:
+                    if not is_valid_slotProvider(db, form):
+                        flash("The selected slot for this provider is already taken. Please choose another slot.", "danger")
+                        return redirect(url_for("appoint_bp.appoint_home"))
+                
+                    try:
+                        db.insert_into_table("salon_appointment", **details)
+                        appt_fetch = fetch_appointments(db, form.filter.data, form.sort.data)
+                    except Exception as e:
+                        abort(404, e)
+                    flash("successfully created your appointment", "success")
+                    return [
+                        appt_fetch[0],
+                        appt_fetch[1],
+                        user_action,
+                        form
+                    ]
+                else:
+                    flash("could not create appoinment", "danger")
+                    return redirect(url_for("appoint_bp.appoint_home"))
             else:
-                flash("could not create appoinment", "danger")
+                flash("invalid form data. Please correct and try again", "danger")
                 return redirect(url_for("appoint_bp.appoint_home"))
+        else:
+            flash("Not logged in!! Cannot create appointment")
+            return redirect(url_for("user_bp.register"))
     try:
         appt_obj = appt_full_details_obj(db, appt_id)
         return render_template("appoint.html", appt_form=form, user_action=user_action, nber_appt=appt_fetch[1], appointments=appt_fetch[0], appt_obj=appt_obj)
