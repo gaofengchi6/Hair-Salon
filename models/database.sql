@@ -21,7 +21,7 @@ CREATE TABLE salon_user (
     age SMALLINT DEFAULT 18,
     pay_rate DECIMAL(5,2) DEFAULT 15.75,
     speciality VARCHAR(15) DEFAULT 'Hair-dresser',
-    CONSTRAINT unique_salon_client UNIQUE (user_name, email)
+    CONSTRAINT unique_salon_client UNIQUE (user_name)
 );
 
 CREATE TABLE invite_code (
@@ -47,9 +47,7 @@ CREATE TABLE user_log (
 -- 3D8E72E6
 
 -- admin: Frankie123456
--- passord: 654321
-
-
+-- password: 654321
 
 
 -- user example: Joe321
