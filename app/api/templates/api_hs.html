@@ -11,14 +11,14 @@
 
 {% block right_col %}
 <div class="endpoint">
-    <p>#save token generated as an environmental variable for updating </p>
-    <p>#and deleting appts</p>
-    <pre>export TOKEN=token generated </pre>
+  <p>#save token generated as an environmental variable for updating </p>
+  <p>#and deleting appts</p>
+  <pre>export TOKEN=token generated </pre>
 </div>
 <div class="endpoint">
-    <h2>🔑 POST /api/login</h2>
-    <p>Login and receive a JWT token to use for protected API calls.</p>
-    <pre>
+  <h2>🔑 POST /api/login</h2>
+  <p>Login and receive a JWT token to use for protected API calls.</p>
+  <pre>
 curl  http://127.0.0.1:5008/api/login \
   -X "POST" \
   -H "Content-Type: application/json" \
@@ -27,14 +27,14 @@ curl  http://127.0.0.1:5008/api/login \
 </div>
 
 <div class="endpoint">
-    <h2>📋 GET /api/appointments</h2>
-    <p>Returns all appointments <strong>(no login required)</strong>.</p>
-    <pre>
+  <h2>📋 GET /api/appointments</h2>
+  <p>Returns all appointments <strong>(no login required)</strong>.</p>
+  <pre>
 curl http://127.0.0.1:5008/api/appointments
   </pre>
-    <div class="sample-data">
-        <p><strong>Sample Data:</strong></p>
-        <pre>
+  <div class="sample-data">
+    <p><strong>Sample Data:</strong></p>
+    <pre>
         [
             {
             "approved": "requested",
@@ -52,43 +52,43 @@ curl http://127.0.0.1:5008/api/appointments
             }
         ]
         </pre>
-    </div>
+  </div>
 </div>
 
 <div class="endpoint">
-    <h2>👤 GET /api/appointments/user/&lt;user_id&gt;</h2>
-    <p>Returns all appointments where the user is a client or professional <strong>(no login required)</strong>.
-    </p>
-    <pre>
+  <h2>👤 GET /api/appointments/user/&lt;user_id&gt;</h2>
+  <p>Returns all appointments where the user is a client or professional <strong>(no login required)</strong>.
+  </p>
+  <pre>
 curl http://127.0.0.1:5008/api/appointments/user/2
   </pre>
 </div>
 
 <div class="endpoint">
-    <h2>📅 GET /api/appointments/user/&lt;user_id&gt;/&lt;appt_id&gt;</h2>
-    <p>Returns one appointment by ID. <strong>(no login required)</strong>.</p>
-    <pre>
+  <h2>📅 GET /api/appointments/user/&lt;user_id&gt;/&lt;appt_id&gt;</h2>
+  <p>Returns one appointment by ID. <strong>(no login required)</strong>.</p>
+  <pre>
 curl http://127.0.0.1:5008/api/appointments/user/2/7
   </pre>
 </div>
 
 <div class="endpoint">
-    <h2>✏️ PUT /api/appointments/&lt;appt_id&gt;</h2>
-    <p><strong>(Requires JWT token)</strong> Admins only. Update an appointment.</p>
-    <pre>
-curl http://127.0.0.1:5008/api/appointments/5 \
+  <h2>✏️ PUT /api/appointments/&lt;appt_id&gt;</h2>
+  <p><strong>(Requires JWT token)</strong> Admins only. Update an appointment's status.</p>
+  <pre>
+curl http://127.0.0.1:5008/api/appointments/4 \
   -X "PUT" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"status": "cancelled", "venue": "room1"}'
+  -d '{"status": "cancelled"}'
   </pre>
 </div>
 
 <div class="endpoint">
-    <h2>🗑️ DELETE /api/appointments/&lt;appt_id&gt;</h2>
-    <p><strong>(Requires JWT token)</strong> Admins only. Delete an appointment.</p>
-    <pre>
-curl http://127.0.0.1:5008/api/appointments/5 \
+  <h2>🗑️ DELETE /api/appointments/&lt;appt_id&gt;</h2>
+  <p><strong>(Requires JWT token)</strong> Admins only. Delete an appointment.</p>
+  <pre>
+curl http://127.0.0.1:5008/api/appointments/4 \
   -X "DELETE" \
   -H "Authorization: Bearer $TOKEN;"
   </pre>
