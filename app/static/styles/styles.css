@@ -6,33 +6,79 @@ html, body {
     flex-direction: column;
     font-family: "Inter", sans-serif;
     font-optical-sizing: auto;
-    /* font-weight: <weight>; */
     font-style: normal;
 }
 
 header {
-    /* background-color: #1aa166; */
     color: white;
-    padding: 2em;
-    /* display: flex; */
-    align-items: center;
-    flex: 1;
+    padding: 1em 2em;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
     background-color: #9370db;
 }
 
 nav a {
-    margin: 0 10px;
     color: white;
     text-decoration: none;
-    font-weight: bold;
+    font-weight: 600;
+    padding: 0.5em 1em;
+    border-radius: 20px;
+    transition: all 0.3s ease;
+    position: relative;
 }
 
 nav {
-    
     display: flex;
-    justify-content: space-evenly;
-    
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1.5em;
+    padding: 1em 0;
 }
+
+nav a:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+}
+
+nav a.active {
+    background-color: rgba(255, 255, 255, 0.3);
+    font-weight: 700;
+}
+
+nav a.active::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 5px;
+    height: 5px;
+    background-color: white;
+    border-radius: 50%;
+}
+
+/* Admin link special styling */
+nav a.admin-link {
+    background-color: #ff6b6b;
+    animation: pulse 2s infinite;
+}
+
+nav a.admin-link:hover {
+    background-color: #ff5252;
+}
+
+nav a.admin-link.active {
+    background-color: #ff3838;
+    animation: none;
+}
+
+
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(255, 107, 107, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0); }
+}
+
 .flash-messages {
     text-align: center;
     margin-top: 1em;
@@ -699,4 +745,362 @@ fieldset {
 
 #open_hours {
     text-align: center;
+}
+
+
+
+
+/* User Stylings */
+
+/* Profile Form Styles */
+.profile-form-container {
+    background-color: white;
+    padding: 2em;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(147, 112, 219, 0.1);
+}
+
+.form-title {
+    color: #9370db;
+    margin-bottom: 1.5em;
+    padding-bottom: 0.5em;
+    border-bottom: 2px solid #f0e6ff;
+}
+
+.profile-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5em;
+}
+
+.form-group {
+    margin-bottom: 1em;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 0.5em;
+    color: #7b68ee;
+    font-weight: 500;
+}
+
+.form-input {
+    width: 100%;
+    padding: 0.8em;
+    border: 2px solid #f0e6ff;
+    border-radius: 8px;
+    background-color: #faf5ff;
+    transition: all 0.3s ease;
+}
+
+.form-input:focus {
+    border-color: #9370db;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(147, 112, 219, 0.2);
+}
+
+.form-file-input {
+    width: 100%;
+    padding: 0.5em;
+}
+
+.btn-submit {
+    background-color: #9370db;
+    color: white;
+    border: none;
+    padding: 0.8em 1.5em;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-submit:hover {
+    background-color: #7b68ee;
+    transform: translateY(-2px);
+}
+
+.form-footer {
+    margin-top: 1.5em;
+    padding-top: 1em;
+    border-top: 1px solid #f0e6ff;
+}
+
+.btn-change-password {
+    color: #9370db;
+    background-color: transparent;
+    border: 1px solid #9370db;
+    padding: 0.6em 1.2em;
+}
+
+.btn-change-password:hover {
+    background-color: #f0e6ff;
+}
+
+/* Status Indicators */
+.status-active {
+    color: #48bb78;
+    background-color: rgba(72, 187, 120, 0.1);
+    padding: 0.5em;
+    border-radius: 6px;
+    display: inline-block;
+}
+
+.status-inactive {
+    color: #f56565;
+    background-color: rgba(245, 101, 101, 0.1);
+    padding: 0.5em;
+    border-radius: 6px;
+    display: inline-block;
+}
+
+.btn-activate {
+    background-color: #d87093;
+    color: white;
+}
+
+.btn-activate:hover {
+    background-color: #c15b7d;
+}
+
+.speciality-tag {
+    display: inline-block;
+    background-color: #f0e6ff;
+    color: #7b68ee;
+    padding: 0.3em 0.8em;
+    border-radius: 20px;
+    font-size: 0.9em;
+}
+
+/* Login */
+.login-form-container {
+    max-width: 500px;
+    margin: 0 auto;
+    background-color: white;
+    padding: 2em;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(156, 119, 232, 0.15);
+}
+
+.login-title {
+    color: #9370db;
+    text-align: center;
+    margin-bottom: 1.5em;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5em;
+}
+
+.btn-login {
+    width: 100%;
+    background-color: #9370db;
+    color: white;
+    padding: 0.8em;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-login:hover {
+    background-color: #7b68ee;
+}
+
+.login-footer {
+    margin-top: 1.5em;
+    text-align: center;
+}
+
+.login-help-text {
+    color: #6b7280;
+}
+
+.login-link {
+    color: #9370db;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.login-link:hover {
+    text-decoration: underline;
+}
+
+
+.btn-warning {
+    background-color: #e48232;
+    color: white;
+}
+
+.btn-warning:hover {
+    background-color: #ef7b2d;
+}
+
+/* Password Change */
+.password-form {
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+/* Register Form */
+.register-form-container {
+    background-color: white;
+    padding: 2em;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(147, 112, 219, 0.1);
+}
+
+.pro-fields {
+    background-color: #f9f5ff;
+    padding: 1.5em;
+    border-radius: 8px;
+    margin: 1em 0;
+    border: 1px solid #f0e6ff;
+    transition: all 0.3s ease;
+}
+
+.form-select {
+    width: 100%;
+    padding: 0.8em;
+    border: 2px solid #f0e6ff;
+    border-radius: 8px;
+    background-color: #faf5ff;
+    color: #4a4a4a;
+    font-family: "Inter", sans-serif;
+    transition: all 0.3s ease;
+}
+
+.form-select:focus {
+    border-color: #9370db;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(147, 112, 219, 0.2);
+}
+
+.form-error {
+    color: #f56565;
+    font-size: 0.85em;
+    margin-top: 0.3em;
+    display: block;
+}
+
+/* Placeholder styling */
+.form-input::placeholder {
+    color: #a0aec0;
+    opacity: 1;
+}
+
+/* Left Column Info Cards */
+[class$="-info-card"] {
+    background-color: white;
+    padding: 2em;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(147, 112, 219, 0.1);
+    height: fit-content;
+}
+
+.info-title {
+    color: #9370db;
+    margin-bottom: 1em;
+    font-size: 1.5em;
+    border-bottom: 2px solid #f0e6ff;
+    padding-bottom: 0.5em;
+}
+
+.info-text {
+    color: #4a4a4a;
+    margin-bottom: 1.5em;
+    line-height: 1.6;
+}
+
+.profile-details p {
+    margin-bottom: 0.8em;
+    color: #4a4a4a;
+}
+
+.profile-image {
+    border-radius: 8px;
+    border: 3px solid #f0e6ff;
+    margin-top: 0.5em;
+    max-width: 150px;
+}
+
+.benefits-list,
+.account-types,
+.password-tips {
+    margin: 1.5em 0;
+}
+
+.benefits-list h3,
+.account-types h3,
+.password-tips h3 {
+    color: #7b68ee;
+    margin-bottom: 0.8em;
+}
+
+.benefits-list ul,
+.password-tips ul {
+    padding-left: 1.2em;
+    color: #4a4a4a;
+}
+
+.benefits-list li,
+.password-tips li {
+    margin-bottom: 0.5em;
+}
+
+.account-type {
+    background-color: #f9f5ff;
+    padding: 1em;
+    border-radius: 8px;
+    margin-bottom: 1em;
+    border-left: 4px solid #9370db;
+}
+
+.account-type h4 {
+    color: #7b68ee;
+    margin-bottom: 0.5em;
+}
+
+.info-footer {
+    margin-top: 1.5em;
+    color: #6b7280;
+    font-size: 0.95em;
+}
+
+.info-link {
+    color: #9370db;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.info-link:hover {
+    text-decoration: underline;
+}
+
+/* Status Indicators */
+.status-active {
+    color: #48bb78;
+    background-color: rgba(72, 187, 120, 0.1);
+    padding: 0.5em;
+    border-radius: 6px;
+    display: inline-block;
+}
+
+.status-inactive {
+    color: #f56565;
+    background-color: rgba(245, 101, 101, 0.1);
+    padding: 0.5em;
+    border-radius: 6px;
+    display: inline-block;
+}
+
+.speciality-tag {
+    display: inline-block;
+    background-color: #f0e6ff;
+    color: #7b68ee;
+    padding: 0.3em 0.8em;
+    border-radius: 20px;
+    font-size: 0.9em;
 }

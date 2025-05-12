@@ -2,12 +2,49 @@
 
 {% block title %}Login - Hair Salon{% endblock %}
 
+{% block left_col %}
+<div class="login-info-card">
+    <h2 class="info-title">Welcome Back</h2>
+    <p class="info-text">Sign in to access your personalized salon experience. Book appointments, view your history, and manage your profile.</p>
+    
+    <div class="benefits-list">
+        <h3>Member Benefits:</h3>
+        <ul>
+            <li>Easy appointment booking</li>
+            <li>Personalized service preferences</li>
+            <li>Exclusive member offers</li>
+            <li>Appointment history tracking</li>
+        </ul>
+    </div>
+    
+    <p class="info-footer">New to our salon? <a href="{{ url_for('user_bp.register') }}" class="info-link">Create an account</a></p>
+</div>
+{% endblock %}
+
+
 {% block right_col %}
-<h2>Login</h2>
-<form method="POST">
-    {{ form.hidden_tag() }}
-    <p>{{ form.user_name.label }}<br>{{ form.user_name }}</p>
-    <p>{{ form.password.label }}<br>{{ form.password }}</p>
-    <p>{{ form.submit }}</p>
-</form>
+<div class="login-form-container">
+    <h2 class="login-title">Login</h2>
+    <form method="POST" class="login-form">
+        {{ form.hidden_tag() }}
+        
+        <div class="form-group">
+            {{ form.user_name.label(class="form-label") }}
+            {{ form.user_name(class="form-input") }}
+        </div>
+        
+        <div class="form-group">
+            {{ form.password.label(class="form-label") }}
+            {{ form.password(class="form-input") }}
+        </div>
+        
+        <div class="form-actions">
+            {{ form.submit(class="btn btn-login") }}
+        </div>
+    </form>
+    
+    <div class="login-footer">
+        <p class="login-help-text">Don't have an account? <a href="{{ url_for('user_bp.register') }}" class="login-link">Register here</a></p>
+    </div>
+</div>
 {% endblock %}
