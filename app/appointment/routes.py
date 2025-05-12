@@ -5,15 +5,12 @@ from models.database import Database
 from .forms import appt_forms, modify_appt
 from .appoint import appoint_obj
 
-
 def filter_appt(db, filter_wrd):
     """Filter appointments based on the provided filter criteria."""
-    # db = Database()
     appt_lists = db.get_all_records("salon_appointment")
     if filter_wrd == "All":
         return appt_lists
     def filterby(x):
-        print(f"x statusss : {x[1]}")
         return x[1] == filter_wrd
     filtered_list = filter(filterby, appt_lists)
 
@@ -21,7 +18,7 @@ def filter_appt(db, filter_wrd):
 
 def fetch_appointments(db, filterby, sortby):
     """Fetch and process appointments based on filter and sort criteria."""
-    # db = Database()
+
     appt_lists = filter_appt(db, filterby)
     appt_lists_sort = sort_appt(appt_lists, sortby)
     nber_appt = db.get_nber_of_records("salon_appointment")
@@ -29,8 +26,7 @@ def fetch_appointments(db, filterby, sortby):
 
 def process_appt_form(db, form):
     """Process appointment form data and prepare it for database insertion."""
-    # db = Database()
-    
+
     res = db.get_single_value("salon_user", "user_name", form.attendee.data, "user_id")
     consumer_id = current_user.id
     details = {
@@ -41,7 +37,7 @@ def process_appt_form(db, form):
         "provider_name" : form.attendee.data,
         "service_name" : form.service_name.data,
         "service_duration" : int(form.duration.data),
-        "price" : int(form.price.data),
+        "price" : get_price(form.service_name.data),
         "consumer_id" : consumer_id,
         "provider_id" : res[0] if res else None,
         "consumer_name": current_user.user_name
@@ -50,8 +46,6 @@ def process_appt_form(db, form):
 
 def appt_full_details_obj(db, appt_id):
     """Get full details of a specific appointment."""
-    # db = Database()
-    print(f"appt_id: {appt_id}")
     details_section = db.get_single_record("salon_appointment", "appointment_id", appt_id)
     fulldetails = {
         "appointment_id" : int(appt_id),
@@ -73,9 +67,7 @@ def appt_full_details_obj(db, appt_id):
 
 def get_old_appt_details(db, appt_id):
     """Retrieves the details of an existing appointment for us to modify it."""
-    # db = Database()
     old_appt = db.get_single_record("salon_appointment", "appointment_id", appt_id)
-    print(f"old_appt: {old_appt}")
     details = {
         "status" : old_appt[1],
         "venue" : old_appt[5],
@@ -104,7 +96,6 @@ def sort_appt(appts, sortby):
 
 def is_valid_slotProvider(db, form):
     """Check if the slot for a specific provider is already taken in the database using provider name."""
-    # db = Database()
     data = {
         "provider_name": form.attendee.data, 
         "slot": form.slots.data,
@@ -114,7 +105,6 @@ def is_valid_slotProvider(db, form):
     existing_appointments = db.get_records_with_condition(
         "salon_appointment", **data
     )
-    print(f"existing appointments: {existing_appointments}")
     if existing_appointments:
         return False
     return True
@@ -123,29 +113,47 @@ def slot_check(form):
     """Check if the selected slot is valid based on the day of the week."""
 
     if form.is_weekday() == "Wednesday" or form.is_weekday() == "Sunday":
-        flash("The salon is close on Wednesdays and Sundays. Do pick another date", "danger")
+        # flash("The salon is closed on Wednesdays and Sundays. Do pick another date", "danger") if form.submit.data else None
         return False
     if form.is_weekday() == "Monday" or form.is_weekday() == "Tuesday":
         slot_list = ["12-1", "1-2", "2-3", "3-4", "4-5", "5-6"]
         if form.slots.data not in slot_list:
-            flash("The salon is open from 12pm to 6pm on Mondays and Tuesdays. Do pick another time", "danger")
+            # flash("The salon is open from 12pm to 6pm on Mondays and Tuesdays. Do pick another time", "danger")
             return False
         else:
             return True
     if form.is_weekday() == "Thursday" or form.is_weekday() == "Friday":
         slot_list = ["12-1", "1-2", "2-3", "3-4", "4-5", "5-6", "7-8", "8-9"]
         if form.slots.data not in slot_list:
-            flash("The salon is open from 12pm to 9pm on Thursdays and Fridays. Do pick another time", "danger")
+            # flash("The salon is open from 12pm to 9pm on Thursdays and Fridays. Do pick another time", "danger")
             return False
         else:
             return True
     if form.is_weekday() == "Saturday":
         slot_list = ["9-10", "10-11", "11-12", "12-1", "1-2", "2-3"]
         if form.slots.data not in slot_list:
-            flash("The salon is open from 9am to 3pm on Saturdays. Do pick another time", "danger") 
+            # flash("The salon is open from 9am to 3pm on Saturdays. Do pick another time", "danger") 
             return False
         else:
             return True 
+
+def get_price(service_name):
+    """Get the price of a service based on its name."""
+    if service_name == "dreads retwist":
+        return 100
+    elif service_name == "buzzcut":
+        return 50
+    elif service_name == "braids":
+        return 125
+    elif service_name == "twisting":
+        return 120
+    elif service_name == "blowdry":
+        return 70
+    elif service_name == "bald core":
+        return 45
+    elif service_name == "dyeing":
+        return 200
+    return 0
 
 @appoint_bp.route("/appoint", methods=["POST", "GET"])
 def appoint_home():
@@ -249,7 +257,6 @@ def show_appt_details(appt_id):
     except Exception as e:
         abort(404, e)
 
-
 @appoint_bp.route("/delete/<int:appt_id>", methods=['POST', 'GET'])
 @login_required
 def delete_appt(appt_id):
@@ -282,13 +289,12 @@ def modify_appoint(appt_id):
     appt_owner2  = db.get_single_value("salon_appointment", "appointment_id", appt_id, "provider_name")[0]
     
     if current_user.is_authenticated:
-        if current_user.user_type == "admin":
+        if current_user.user_type == "admin" or current_user.user_name == appt_owner1 or current_user.user_name == appt_owner2:
             
             user_action = "Modify Appointment"
             details = get_old_appt_details(db, appt_id)
             form = modify_appt()
             form.set_old_fields(**details)
-            # form.update_slot_list()
             appt_fetch = fetch_appointments(db, "All", "Date")
 
 
@@ -298,7 +304,6 @@ def modify_appoint(appt_id):
                 if form.validate_on_submit():
                     appt_fetch = fetch_appointments(db, form.filter.data, form.sort.data)
 
-                    print(f"we in validate_on_submit")
                     details = process_appt_form(db, form)
                     good_slot_check = slot_check(form)
                     if not good_slot_check:
@@ -329,25 +334,15 @@ def modify_appoint(appt_id):
         flash("Not logged in!! Cannot modify appointment")
         return redirect(url_for("user_bp.register"))
 
-from flask import request
-
 @appoint_bp.route("/update_slots", methods=["POST", "GET"])
 def update_slots():
     """API endpoint to update slots based on the selected date."""
     
     data = request.get_json() 
-    print(data) # Parse JSON data from the request
     selected_date = data.get("appt_date")  # Extract the date
-    print(f"selected date: {selected_date}")
     if selected_date:
-        # print(request.get("submit"))
-        
         form = appt_forms()
-        # flash(is_valid_date(form), "danger")
-        form.appt_date.data = selected_date  # Manually set the date in the form
-        if form.is_weekday() == "Wednesday" or form.is_weekday() == "Sunday":
-            flash("The salon is closed on Wednesdays and Sundays.", "info")
+        form.appt_date.data = selected_date
         form.update_slot_list()
         return {"slots": form.slot_list}, 200
     return {"error": "Invalid date selected."}, 400
-
