@@ -172,19 +172,6 @@
         </form>
     </section>
 
-        <div>
-            {{ appt_form.filter.label }}
-            {{ appt_form.filter }}
-        </div>
-
-        <div>
-            {{ appt_form.sort.label }}
-            {{ appt_form.sort }}
-        </div>
-
-        <input type="submit" value="Apply filter">
-    </form>
-</section>
 <div class="scroll-appt">
     <section id="appt_lists">
         {% for appt in appointments %}
