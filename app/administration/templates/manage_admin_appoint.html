@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 
 {% block left_col %}
-<h2 class="members-heading">Adminastration Appoint</h2>
+<h2 class="members-heading">Administration Appoint</h2>
+<a href="{{ url_for('admin_bp.admin_logs') }}" class="link-btn">View Admin Logs</a>
+<a href="{{ url_for('user_bp.user_logs') }}" class="link-btn {% if request.endpoint == 'user_bp.user_logs' %}active{% endif %}">User Logs</a>
+
 {% endblock %}
 
 {% block right_col %}

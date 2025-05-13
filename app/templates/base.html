@@ -37,8 +37,6 @@
                     <a href="{{ url_for('user_bp.create_invite') }}"
                         class="{% if request.endpoint == 'user_bp.create_invite' %}active{% endif %}">Create Invite
                         Code</a>
-                    <a href="{{ url_for('user_bp.user_logs') }}"
-                        class="{% if request.endpoint == 'user_bp.user_logs' %}active{% endif %}">User Logs</a>
                     <a href="{{ url_for('admin_bp.admin') }}"
                         class="admin-link {% if request.endpoint == 'admin_bp.admin' %}active{% endif %}">Admin</a>
                     {% endif %}

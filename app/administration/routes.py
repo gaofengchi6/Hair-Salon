@@ -123,6 +123,7 @@ def add_member():
         
         if success:
             flash(f"Just added a new member {username}!", "success")
+            log_admin_action(current_user.id, f'Added new member with username {username}')
             return redirect(url_for('admin_bp.members'))
         else:
             flash("Error adding member", "error")
@@ -168,6 +169,7 @@ def edit_member():
 
         if success:
             flash('Member updated successfully!', 'success')
+            log_admin_action(current_user.id, f'Updated member with username {member_user_name}')
             return redirect(url_for('admin_bp.manage_admin_user'))
         else:
             flash('Failed to update member.', 'danger')
@@ -192,39 +194,47 @@ def delete_member():
     member_user_name = request.form.get('member')
     if not member_user_name:
         flash('No member selected or invalid member username!', 'danger')
+        log_admin_action(current_user.id, f'Failed to delete member: {member_user_name}')
         return redirect(url_for('admin_bp.manage_admin_user'))
 
     admin = Admin(member_user_name)
     if admin.delete_member(member_user_name):
         flash('Member deleted successfully!', 'success')
+        log_admin_action(current_user.id, f'Deleted member with username {member_user_name}')
     else:
         flash('Failed to delete member.', 'danger')
     return redirect(url_for('admin_bp.manage_admin_user'))
 
 @admin_bp.route('/add_appointment', methods=['GET', 'POST'])
 def add_appointment():
+    log_admin_action(current_user.id, 'Added appointment')
     return redirect(url_for('appoint_bp.appoint_home'))
 
 @admin_bp.route('/edit_appointment', methods=['GET', 'POST'])
 def edit_appointment():
+    log_admin_action(current_user.id, 'Edited appointment')
     return redirect(url_for('appoint_bp.appoint_home'))
 
 @admin_bp.route('/delete_appointment', methods=['GET','POST'])
 def delete_appointment():
+    log_admin_action(current_user.id, 'Deleted appointment')
     return redirect(url_for('appoint_bp.appoint_home'))
 
 @admin_bp.route('/add_report', methods=['GET', 'POST'])
 def add_report():
+    log_admin_action(current_user.id, 'Added report')
     return redirect(url_for('main_bp.professionals'))
 
 
 @admin_bp.route('/edit_report', methods=['GET', 'POST'])
 def edit_report():
+    log_admin_action(current_user.id, 'Edited report')
     return redirect(url_for('main_bp.professionals'))
 
 
 @admin_bp.route('/delete_report', methods=['GET', 'POST'])
 def delete_report():
+    log_admin_action(current_user.id, 'Deleted report')
     return redirect(url_for('main_bp.professionals'))
 @admin_bp.route('/warn_member', methods=['POST'])
 @login_required
@@ -237,6 +247,7 @@ def warn_member():
             user_id = int(user_id)  # Cast to integer
             Admin.add_user_warning(user_id, form.warning_message.data, current_user.id)
             flash('Warning issued successfully.', 'success')
+            log_admin_action(current_user.id, f'Issued warning to member with ID {user_id}')
         except ValueError:
             flash('Invalid user ID.', 'danger')
     else:
@@ -247,7 +258,6 @@ def warn_member():
 @admin_bp.route('/view_warnings/<int:user_id>', methods=['GET', 'POST'])
 def view_warnings(user_id):
     warnings = Admin.get_user_warnings(user_id)
-    print("Warnings passed to template:", warnings)
     return render_template('warnings.html', warnings=warnings)
 
 @admin_bp.route('/block_member', methods=['GET', 'POST'])
@@ -262,7 +272,35 @@ def block_member():
             """, (user_id,))
             db.db_conn().commit()
         flash('Member blocked successfully.', 'success')
+        log_admin_action(current_user.id, f'Blocked member with ID {user_id}')
     else:
         flash('No member selected.', 'danger')
 
     return redirect(url_for('admin_bp.admin'))
+def log_admin_action(user_id, action):
+    try:
+        with db.get_cursor() as cursor:
+            cursor.execute("""
+                INSERT INTO admin_log (user_id, action)
+                VALUES (%s, %s)
+            """, (user_id, action))
+            db.db_conn().commit()
+    except Exception as e:
+        print("Log error:", e)
+
+@admin_bp.route('/admin_logs', methods=['GET', 'POST'])
+def admin_logs():
+    if current_user.user_type != 'admin':
+        flash("Unauthorized access", "danger")
+        return redirect(url_for('main_bp.home'))
+
+    with db.get_cursor() as cursor:
+        cursor.execute("""
+            SELECT ul.log_id, u.user_name, ul.action, ul.timestamp
+            FROM admin_log ul
+            JOIN salon_user u ON ul.user_id = u.user_id
+            ORDER BY ul.timestamp DESC
+            LIMIT 100
+        """)
+        logs = cursor.fetchall()
+    return render_template('admin_logs.html', logs=logs)
