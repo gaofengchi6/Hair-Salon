@@ -53,6 +53,12 @@
         Strand delivers with grace, precision, and a touch of legend.
     </p>
     <span class="quote">"Elegance is not standing out, but being remembered." - Giorgio Armani</span>
+    {% if current_user.is_authenticated %}
+    <a href="{{ url_for('appoint_bp.appoint_home') }}" class="btn pulse book-now-btn">Book Now</a>
+    {% else %}
+    <a href="{{ url_for('user_bp.login') }}" class="btn pulse book-now-btn">Book Now</a>
+    {% endif %}
+
 
 
     <p class="image-credit">

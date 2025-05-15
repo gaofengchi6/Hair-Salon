@@ -261,19 +261,22 @@ footer {
 /* Gallery */
 .salon-gallery {
     display: grid;
-    grid-template-columns: 2fr 1fr;
-    grid-template-rows: repeat(2, auto);
-    gap: 20px;
+    grid-template-columns: 1.2fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 1.2em;
+    max-width: 800px;
+    margin: 0 auto 2em auto;
+    align-items: stretch;
 }
 
 .tall-img {
     grid-row: 1 / span 2;
     grid-column: 1 / 2;
     width: 100%;
-    height: auto;
+    height: 100%;
     object-fit: cover;
     border-radius: 14px;
-    box-shadow: 0 2px 12px rgba(124, 58,237,0.10);
+    box-shadow: 0 2px 12px rgba(124,58,237,0.10);
     border: 1px solid #e9d5ff;
     background: #f3e8ff;
 }
@@ -297,22 +300,50 @@ footer {
     transform: scale(1.04);
     box-shadow: 0 6px 24px rgba(124,58,237,0.18);
 }
-
 /* Responsive */
-@media (max-width: 800px) {
+@media (max-width: 900px) {
     .salon-gallery {
-        flex-direction: column;
-        align-items: center;
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(3, 1fr);
     }
-    .salon-gallery img {
-        width: 90vw;
-        height: 30vw;
-        max-width: 400px;
-        max-height: 200px;
+    .quote {
+        max-width: 90vw;
     }
-    .hero-home {
-        padding: 1em;
-    }
+}
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(147,112,219,0.5);}
+    70% { box-shadow: 0 0 0 10px rgba(147,112,219,0);}
+    100% { box-shadow: 0 0 0 0 rgba(147,112,219,0);}
+}
+.pulse {
+    animation: pulse 2s infinite;
+}
+.book-now-btn {
+    position: relative;
+    color:#8637ee;
+    background-color: white;
+    border: 2px solid #8637ee;
+    margin-bottom: 2em;
+    font-size: 2.2em; 
+    font-weight: 900;
+    padding: 1.2em 3em;
+
+    /* background-color: #8911de; */
+}
+.book-now-btn::before {
+    content: "";
+    position: absolute;
+    transform: scale(0);
+    transform-origin: left;
+    z-index: -1;
+}
+.book-now-btn:hover::before {
+    transform: scaleX(1);
+    /* transition: transform 0.5s ease; */
+}
+.book-now-btn:hover {
+    color: white;
+    background-color: #6d28d9;
 }
 #members-table {
     width: 100%;
@@ -1421,7 +1452,6 @@ fieldset {
     animation: fadeInUp 1s 0.4s forwards;
 }
 
-/* Center all content in .home-content */
 .home-content {
     display: flex;
     flex-direction: column;
@@ -1429,69 +1459,19 @@ fieldset {
     text-align: center;
 }
 
-/* Gallery grid: 2 stacked on left, 1 tall on right */
-.salon-gallery {
-    display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    grid-template-rows: 1fr 1fr;
-    gap: 1.2em;
-    max-width: 800px;
-    margin: 0 auto 2em auto;
-    align-items: stretch;
-}
 
-.tall-img {
-    grid-row: 1 / span 2;
-    grid-column: 1 / 2;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 14px;
-    box-shadow: 0 2px 12px rgba(124,58,237,0.10);
-    border: 1px solid #e9d5ff;
-    background: #f3e8ff;
-}
-
-.top-img {
-    grid-row: 1 / 2;
-    grid-column: 2 / 3;
-    width: 100%;
-    height: 180px;
-    object-fit: cover;
-    border-radius: 14px;
-    box-shadow: 0 2px 12px rgba(124,58,237,0.10);
-    border: 1px solid #e9d5ff;
-    background: #f3e8ff;
-}
-
-.bottom-img {
-    grid-row: 2 / 3;
-    grid-column: 2 / 3;
-    width: 100%;
-    height: 120px;
-    object-fit: cover;
-    border-radius: 14px;
-    box-shadow: 0 2px 12px rgba(124,58,237,0.10);
-    border: 1px solid #e9d5ff;
-    background: #f3e8ff;
-}
-
-.salon-gallery-custom img:hover {
-    transform: scale(1.04);
-    box-shadow: 0 6px 24px rgba(124,58,237,0.18);
-    transition: transform 0.2s, box-shadow 0.2s;
-}
-
-/* Responsive */
-@media (max-width: 700px) {
-    .salon-gallery-custom {
-        display: flex;
+/* Responsive: Stack columns on small screens */
+@media (max-width: 900px) {
+    main {
         flex-direction: column;
-        gap: 1em;
-        max-width: 95vw;
+        gap: 1.5em;
     }
-    .tall-img, .top-img, .bottom-img {
-        height: 160px;
+    .left-col,
+    .right-col {
+        width: 100%;
+        max-width: 95%;
+        margin: 0 0 1em 0;
+        padding: 16px;
     }
 }
 
