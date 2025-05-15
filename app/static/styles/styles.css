@@ -260,46 +260,33 @@ footer {
 
 /* Gallery */
 .salon-gallery {
-    display: flex;
-    gap: 1em;
-    margin-bottom: 2em;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    grid-template-rows: repeat(2, auto);
+    gap: 20px;
 }
 
 .tall-img {
     grid-row: 1 / span 2;
     grid-column: 1 / 2;
     width: 100%;
-    height: 70%;
+    height: auto;
     object-fit: cover;
     border-radius: 14px;
     box-shadow: 0 2px 12px rgba(124, 58,237,0.10);
     border: 1px solid #e9d5ff;
     background: #f3e8ff;
 }
-.top-img {
-    grid-row: 1 / 2;
-    grid-column: 2 / 3;
+.small-img {
     width: 100%;
-    height: 100%;
+    height: auto;
     object-fit: cover;
     border-radius: 14px;
     box-shadow: 0 2px 12px rgba(124,58,237,0.19);
     border: 1px solid #e9d5ff;
     background: #f3e8ff;
 }
-.bottom-img {
-    grid-row: 2 / 3;
-    grid-column: 2 / 3;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 14px;
-    box-shadow: 0 2px 12px rgba(124,58,237,0.19);
-    border: 1px solid #e9d5ff;
-    background: #f3e8ff;
 
-}
 .image-credit {
     font-size: 0.9em;
     color: #a78bfa;
@@ -312,7 +299,7 @@ footer {
 }
 
 /* Responsive */
-@media (max-width: 600px) {
+@media (max-width: 800px) {
     .salon-gallery {
         flex-direction: column;
         align-items: center;
