@@ -1,35 +1,69 @@
 {% extends "base.html" %}
 
 {% block left_col %}
-    <h3>WELCOME TO THE ROYAL STRAND SALON</h3>
-    <section id="open_hours">
-        <h4>Opening Hours</h4>
-        <p>Mon: 12pm - 6pm</p>
-        <p>Tue: 12pm - 6pm</p>
-        <p>Wed: Closed</p>
-        <p>Thurs: 12pm - 9pm</p>
-        <p>Fri: 12pm - 9pm</p>
-        <p>Sat: 9am - 3pm</p>
-        <p>Sun: Closed</p>
-    </section>
+<section class="hero-home">
+    <h1 class="salon-title">The Royal Strand Salon</h1>
+    <div class="salon-meta">
+        <span class="rating">5.0 ★★★★★</span>
+        <span class="reviews">(1,655)</span>
+        <span class="location">Montreal, QC</span>
+    </div>
+</section>
+<section id="open_hours">
+    <h4>Opening Hours</h4>
+    <p>Mon: 12pm - 6pm</p>
+    <p>Tue: 12pm - 6pm</p>
+    <p>Wed: Closed</p>
+    <p>Thurs: 12pm - 9pm</p>
+    <p>Fri: 12pm - 9pm</p>
+    <p>Sat: 9am - 3pm</p>
+    <p>Sun: Closed</p>
+</section>
 {% endblock %}
 
 {% block right_col %}
+<div class="home-content">
+    <div class="salon-gallery">
+        <img src="{{ url_for('static', filename='profile_images/londonsalon.jpg') }}" class="gallery-img tall-img"
+            alt="Washing hair station at salon">
+        <img src="{{ url_for('static', filename='profile_images/marilyn.jpg') }}" class="gallery-img top-img"
+            alt="Marilyn Monroe at our salon served by our stylist">
+        <img src="{{ url_for('static', filename='profile_images/vintagesalon.jpg') }}" alt="Salon chairs and driers"
+            class="gallery-img bottom-img">
+    </div>
     <h2>OUR HISTORY</h2>
     <h3>The Royal Strand – A Legacy of Elegance Since 1875</h3>
 
     <p>Founded in 1875 by the visionary three,
-        By the turn of the 20th century, The Royal Strand had expanded across Europe, with salons in London, Vienna, and eventually crossing the Atlantic to New York in the roaring 1920s.
+        By the turn of the 20th century, The Royal Strand had expanded across Europe, with salons in London, Vienna, and
+        eventually crossing the Atlantic to New York in the roaring 1920s.
         Surviving wars, fashion revolutions, and decades of trend cycles.
-        </p>
-    <p>The Royal Strand remained not only relevant but revered. In the 1960s, it became the first salon to introduce the “Wash-and-Wear Couture Cut,” revolutionizing modern hairstyling with its blend of elegance and practicality. 
+    </p>
+    <p>The Royal Strand remained not only relevant but revered. In the 1960s, it became the first salon to introduce the
+        “Wash-and-Wear Couture Cut,” revolutionizing modern hairstyling with its blend of elegance and practicality.
         In the 1980s, it championed bold color experimentation, and in the 2000s,
         it led the sustainability movement in haircare—long before it was fashionable.
     </p>
     <p>
-        Today, The Royal Strand continues its legacy with master stylists trained in the “Art of the Strand”—a proprietary technique passed down through generations. With each appointment, 
+        Today, The Royal Strand continues its legacy with master stylists trained in the “Art of the Strand”—a
+        proprietary
+        technique passed down through generations. With each appointment,
         clients experience not just a haircut, but a ritual rooted in over 150 years of craft, care, and style.
-        Whether you seek classic sophistication, trendsetting edge, or simply the best hair day of your life—The Royal Strand delivers with grace, precision, and a touch of legend.
+        Whether you seek classic sophistication, trendsetting edge, or simply the best hair day of your life—The Royal
+        Strand delivers with grace, precision, and a touch of legend.
     </p>
-{% endblock %}
+    <span class="quote">"Elegance is not standing out, but being remembered." - Giorgio Armani</span>
 
+
+    <p class="image-credit">
+        Image source (1) - Lee Tracey: <a
+            href="https://www.refinery29.com/en-us/photos-first-black-hair-salon-in-london-windrush?epik=dj0yJnU9b0lpYS0zdHdXQ20xbzdGbzVtNGtiMXpxMHpBWTFwQUMmcD0wJm49STNMTlJ2QmpvaElFOWk2aXdSUFdWdyZ0PUFBQUFBR2dsUjJR"
+            target="_blank" rel="noopener">refinery29.com</a>
+    </p>
+    <p class="image-credit">
+        Image source (2): <a
+            href="https://perfectlymarilynmonroe.com/post/181866032608/marilyn-monroe-having-her-hair-done-by-fox"
+            target="_blank" rel="noopener">perfectlymarilynmonroe.com</a>
+    </p>
+</div>
+{% endblock %}
