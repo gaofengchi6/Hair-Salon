@@ -593,7 +593,8 @@ a.btn-danger {
 .prof-block:nth-child(1) { animation-delay: 0.2s; }
 .prof-block:nth-child(2) { animation-delay: 0.4s; }
 .prof-block:nth-child(3) { animation-delay: 0.6s; }
-/* ...add more if you have more professionals */
+.prof-block:nth-child(4) { animation-delay: 0.8s; }
+/* only first four professionals */
 
 .prof-block:hover {
     transform: translateY(-6px) scale(1.02);
