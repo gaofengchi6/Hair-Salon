@@ -36,22 +36,36 @@ curl http://127.0.0.1:5008/api/appointments
     <p><strong>Sample Data:</strong></p>
     <pre>
         [
-            {
+          {
             "approved": "requested",
-            "appt_id": 5,
-            "consumer_id": 14,
-            "consumer_name": "doritest",
-            "date": "Wed, 30 Apr 2025 00:00:00 GMT",
-            "price": 45,
-            "provider_id": 13,
-            "provider_name": "employee7",
-            "service_duration": 90,
-            "slot": "7-8",
-            "status": "open",
+            "appt_id": 1,
+            "consumer_id": 3,
+            "consumer_name": "client1",
+            "date": "Mon, 12 May 2025 00:00:00 GMT",
+            "price": 0,
+            "provider_id": 9,
+            "provider_name": "employee1",
+            "service_duration": 1,
+            "slot": "10-11",
+            "status": "requested",
             "venue": "room1"
-            }
+          },
+          {
+            "approved": "requested",
+            "appt_id": 2,
+            "consumer_id": 3,
+            "consumer_name": "client1",
+            "date": "Mon, 12 May 2025 00:00:00 GMT",
+            "price": 0,
+            "provider_id": 11,
+            "provider_name": "employee3",
+            "service_duration": 1,
+            "slot": "9-10",
+            "status": "requested",
+            "venue": "room2"
+          }
         ]
-        </pre>
+    </pre>
   </div>
 </div>
 
@@ -60,16 +74,56 @@ curl http://127.0.0.1:5008/api/appointments
   <p>Returns all appointments where the user is a client or professional <strong>(no login required)</strong>.
   </p>
   <pre>
-curl http://127.0.0.1:5008/api/appointments/user/2
+curl http://127.0.0.1:5008/api/appointments/user/22
   </pre>
+  <div class="sample-data">
+    <p><strong>Sample Data:</strong></p>
+    <pre>
+        [
+            {
+            "approved": "requested",
+            "appt_id": 7,
+            "consumer_id": 23,
+            "consumer_name": "stuart",
+            "date": "Thu, 15 May 2025 00:00:00 GMT",
+            "price": 45,
+            "provider_id": 22,
+            "provider_name": "adirika",
+            "service_duration": 40,
+            "slot": "5-6",
+            "status": "open",
+            "venue": "chair1"
+            }
+        ]
+        </pre>
+  </div>
 </div>
 
 <div class="endpoint">
   <h2>📅 GET /api/appointments/user/&lt;user_id&gt;/&lt;appt_id&gt;</h2>
   <p>Returns one appointment by ID. <strong>(no login required)</strong>.</p>
   <pre>
-curl http://127.0.0.1:5008/api/appointments/user/2/7
+curl http://127.0.0.1:5008/api/appointments/user/23/7
   </pre>
+  <div class="sample-data">
+    <p><strong>Sample Data:</strong></p>
+    <pre>
+        {
+            "approved": "requested",
+            "appt_id": 7,
+            "consumer_id": 23,
+            "consumer_name": "stuart",
+            "date": "Thu, 15 May 2025 00:00:00 GMT",
+            "price": 45,
+            "provider_id": 22,
+            "provider_name": "adirika",
+            "service_duration": 40,
+            "slot": "5-6",
+            "status": "open",
+            "venue": "chair1"
+        }
+    </pre>
+  </div>
 </div>
 
 <div class="endpoint">

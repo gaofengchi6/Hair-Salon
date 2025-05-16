@@ -107,7 +107,7 @@ class modify_appt(FlaskForm):
     attendee = SelectField(label="attendee:", choices=[(emp[0], emp[0]) for emp in employees], validators=[DataRequired()])
     service_name = SelectField(label="service_name:", choices=["dreads retwist", "buzzcut", "braids", "twisting", "blowdry", "bald core", "dyeing"], validators=[DataRequired()])
     duration = IntegerField(label="dur(min)", validators=[DataRequired(), NumberRange(min=10, max=60)])
-    price = IntegerField(label="price:", validators=[NumberRange(min=10, max=2500)], render_kw={"disabled": True})
+    price = IntegerField(label="price:", render_kw={"disabled": True})
     submit = SubmitField('Modify Appointment')
     
 

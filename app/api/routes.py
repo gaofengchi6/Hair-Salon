@@ -25,6 +25,9 @@ def format_appt(row):
     }
 @api_bp.route('/login', methods=['POST'])
 def api_login():
+    '''
+    login to use api (for admins).
+    '''
     data = request.get_json()
     username = data.get('username')
     password = data.get('password')
@@ -53,8 +56,13 @@ def list_user_appointments(user_id):
     """
     Get all appointments for a specific user.
     """
-    
-    appointments = db.get_all_records_condition("salon_appointment", f"consumer_id = {user_id}")
+    user = User.get_by_id(user_id)
+    if not user:
+        return jsonify({"msg": "User not found"}), 404
+    if user.user_type == "client":
+        appointments = db.get_all_records_condition("salon_appointment", f"consumer_id = {user_id}")
+    elif user.user_type == "professional":
+        appointments = db.get_all_records_condition("salon_appointment", f"provider_id = {user_id}")
     result = [appoint_obj(**format_appt(a)).__dict__ for a in appointments]
     return jsonify(result), 200
 
@@ -64,7 +72,7 @@ def get_user_appointment(user_id, appt_id):
     Get a specific appointment for a user.
     """
     record_appointment = db.get_single_record("salon_appointment", "appointment_id", appt_id)
-    if not record_appointment or record_appointment[6] != user_id:
+    if not record_appointment or record_appointment[6] != user_id and record_appointment[7] != user_id:
         return jsonify({"msg": "Appointment not found"}), 404
     appointment = appoint_obj(**format_appt(record_appointment)).__dict__
     return jsonify(appointment), 200
