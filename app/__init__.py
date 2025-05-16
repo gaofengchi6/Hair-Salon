@@ -1,21 +1,24 @@
-from flask import Flask 
+from flask import Flask, session
 from config import Config
 
 from models.database import db
 from flask_login import LoginManager
 from models.database import Database
-from flask_jwt_extended import JWTManager
+from extensions import cache, jwt, login_manager
 
 def create_app():
     app = Flask(__name__)
     app.config['SECRET_KEY'] = 'verysecretkey123456'
     app.config['JWT_SECRET_KEY'] = "JWT_SECRET_KEY"
 
-    jwt = JWTManager(app)
     #db.run_sql_script('models/database.sql')
 
     
     app.config.from_object(Config)
+    cache.init_app(app)
+    jwt.init_app(app)
+
+
     
 
     from app.main.routes import main_bp
@@ -42,10 +45,9 @@ def create_app():
     
     
     #login 
-    
-    login_manager = LoginManager()
-    login_manager.login_view = 'user_bp.login'
     login_manager.init_app(app)
+    login_manager.login_view = 'user_bp.login'
+    
     
     from app.user.user import User
     

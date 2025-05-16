@@ -5,6 +5,7 @@ from models.database import db
 from app.appointment.appoint import appoint_obj
 from app.user.user import User
 from datetime import timedelta
+from extensions import cache
 
 def format_appt(row):
     '''
@@ -25,6 +26,9 @@ def format_appt(row):
     }
 @api_bp.route('/login', methods=['POST'])
 def api_login():
+    '''
+    User login endpoint.
+    '''
     data = request.get_json()
     username = data.get('username')
     password = data.get('password')
@@ -40,29 +44,34 @@ def api_login():
     return jsonify(response='login successful', access_token=access_token), 200
 
 @api_bp.route('/appointments', methods=['GET'])
+@cache.cached(timeout=60, query_string=True) # cache result for 60 seconds
 def list_all_appointments():
     """
     Get all appointments.
     """
+    print("Fetching all appointments")
     appointments = db.get_all_records("salon_appointment")
     result = [appoint_obj(**format_appt(a)).__dict__ for a in appointments]
     return jsonify(result), 200
 
 @api_bp.route('/appointments/user/<int:user_id>', methods=['GET'])
+@cache.cached(timeout=60, query_string=True) # cache result for 60 seconds
 def list_user_appointments(user_id):
     """
     Get all appointments for a specific user.
     """
-    
+    print(f"Fetching appointments for user {user_id}")
     appointments = db.get_all_records_condition("salon_appointment", f"consumer_id = {user_id}")
     result = [appoint_obj(**format_appt(a)).__dict__ for a in appointments]
     return jsonify(result), 200
 
 @api_bp.route('/appointments/user/<int:user_id>/<int:appt_id>', methods=['GET'])
+@cache.cached(timeout=60, query_string=True) # cache result for 60 seconds
 def get_user_appointment(user_id, appt_id):
     """
     Get a specific appointment for a user.
     """
+    print(f"Fetching appointment for specific user...")
     record_appointment = db.get_single_record("salon_appointment", "appointment_id", appt_id)
     if not record_appointment or record_appointment[6] != user_id:
         return jsonify({"msg": "Appointment not found"}), 404
@@ -86,7 +95,12 @@ def update_appointment(appt_id):
         return jsonify({"msg": "Appointment not found"}), 404
 
     # update happens here:
-    db.update_table("salon_appointment", "status", data.get("status"), "appointment_id", appt_id)
+    result = db.update_table("salon_appointment", "status", data.get("status"), "appointment_id", appt_id)
+
+    if result == 0:
+        cache.delete(f'/appointments/user/{user_id}/{appt_id}')
+        cache.delete(f'/appointments/user/{user_id}')
+        cache.delete(f'/appointments/')
     return jsonify({"msg": "Appointment updated successfully"}), 200
 
 @api_bp.route('/appointments/<int:appt_id>', methods=['DELETE'])
@@ -105,7 +119,11 @@ def delete_appointment(appt_id):
         return jsonify({"msg": "Appointment not found"}), 404
 
     # delete happens here:
-    db.delete_from_table("salon_appointment", "appointment_id", appt_id)
+    result = db.delete_from_table("salon_appointment", "appointment_id", appt_id)
+    if result == 0:
+        cache.delete(f'/appointments/user/{user_id}/{appt_id}')
+        cache.delete(f'/appointments/user/{user_id}')
+        cache.delete(f'/appointments/')
     return jsonify({"msg": "Appointment deleted successfully"}), 200
 
 @api_bp.route('/docs')
