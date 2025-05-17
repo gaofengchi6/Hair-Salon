@@ -183,7 +183,7 @@
                 <p>Slot: {{appt[4]}}</p>
                 <p>Status: {{appt[1]}}</p>
 
-                {% if current_user.user_type == 'admin' %}
+                {% if current_user.user_type == 'admin_appoint' or current_user.user_type == 'admin_super'%}
                     <p><a href="{{url_for('appoint_bp.show_appt_details', appt_id=appt[0])}}">show details</a></p>
                     <p><a href="{{url_for('appoint_bp.modify_appoint', appt_id=appt[0])}}">MODIFY</a></p>
                     <P><a href="{{url_for('appoint_bp.delete_appt', appt_id=appt[0])}}">DELETE</a></P>
