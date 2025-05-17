@@ -18,7 +18,7 @@ class EditMemberForm(FlaskForm):
 class AddMemberForm(FlaskForm):
     user_type = SelectField('User Type', choices=[('client', 'Client'), ('professional', 'Professional'), ('admin', 'Admin')])
     username = StringField('Username', validators=[DataRequired(), Length(min=3, max=50)])
-    password = StringField('Password', validators=[DataRequired(), Length(min=6, max=50)])
+    password = StringField('Password', validators=[DataRequired(), Length(min=3, max=50)])
     email = StringField('Email', validators=[Email(), DataRequired(), Length(min=3, max=50)])
     phone = StringField('Phone', validators=[DataRequired(), Length(min=10, max=15)])
     address = StringField('Address', validators=[DataRequired(), Length(min=3, max=50)])
