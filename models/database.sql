@@ -40,7 +40,13 @@ VALUES ('PRO12345', 'professional', 1, TRUE);
 -- user log action
 CREATE TABLE user_log (
     log_id SERIAL PRIMARY KEY,
-    user_id INTEGER REFERENCES salon_user(user_id),
+    user_id INTEGER REFERENCES salon_user(user_id) ON DELETE CASCADE,
+    action TEXT NOT NULL,
+    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE admin_log (
+    log_id SERIAL PRIMARY KEY,
+    user_id INTEGER REFERENCES salon_user(user_id) ON DELETE CASCADE,
     action TEXT NOT NULL,
     timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
