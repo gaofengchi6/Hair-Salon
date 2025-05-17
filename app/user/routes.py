@@ -16,8 +16,7 @@ import bcrypt
 
 def allowed_file(filename):
     return '.' in filename and \
-           filename.rsplit('.', 1)[1].lower() in current_app.config['ALLOWED_EXTENSIONS']
-           
+           filename.rsplit('.', 1)[1].lower() in current_app.config['ALLOWED_EXTENSIONS']          
 def log_user_action(user_id, action):
     try:
         with db.get_cursor() as cursor:
@@ -129,7 +128,7 @@ def profile():
             flash("An error occurred updating your profile.", "danger")
     return render_template('profile.html', form=form, warnings=warnings)
 
-
+#invite creating
 @user_bp.route('/create_invite', methods=['GET', 'POST'])
 @login_required
 def create_invite():
@@ -155,6 +154,7 @@ def create_invite():
 
     return render_template('create_invite.html', form=form)
 
+#password change
 @user_bp.route('/change_password', methods=['GET', 'POST'])
 @login_required
 def change_password():
@@ -191,7 +191,7 @@ def change_password():
 
     return render_template('change_password.html', form=form)
 
-
+#user log page
 @user_bp.route('/user_logs')
 @login_required
 def user_logs():
@@ -211,7 +211,7 @@ def user_logs():
 
     return render_template('user_logs.html', logs=logs)
 
-
+# use code to activate
 @user_bp.route('/activate', methods=['GET', 'POST'])
 @login_required
 def activate_professional():

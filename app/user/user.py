@@ -19,11 +19,11 @@ class User(UserMixin):
         self.user_image = user_image
         self.active = active
         self.pay_rate = pay_rate
-
+    # authenticate
     def check_password(self, password):
         return bcrypt.checkpw(password.encode('utf-8'), self.password_hash.encode('utf-8'))
     
-    
+    # create a user
     @staticmethod
     def create_user(user_name, password, email, age=18, speciality=None,
                     user_type="client", access_level=1, invite_code=None,
@@ -63,7 +63,7 @@ class User(UserMixin):
         except Exception as e:
             print("Error creating user:", e)
             return None
-
+    # get user by username
     @staticmethod
     def get_by_username(user_name):
         query = """
@@ -77,7 +77,7 @@ class User(UserMixin):
             row = cursor.fetchone()
             return User(*row) if row else None
 
-
+    # get user by id
     @staticmethod
     def get_by_id(user_id):
         query = """
@@ -90,7 +90,8 @@ class User(UserMixin):
             cursor.execute(query, (user_id,))
             row = cursor.fetchone()
             return User(*row) if row else None
-
+        
+    # update a user
     @staticmethod
     def update_user(user_id, user_name, password, email, age, speciality,
                     user_type, access_level, phone_number, address, user_image, pay_rate, active=True):
