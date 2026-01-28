@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block left_col %}
+<h2>Edit Member</h2>
+{% endblock %}
+
+{% block right_col %}
+<form method="post" action="{{ url_for('admin_bp.edit_member') }}">
+    {{ form.hidden_tag() }}
+    <input type="hidden" name="member" value="{{ member_user_name }}">
+    {{ form.username.label }}<br>
+    {{ form.username(class="form-control", size=30) }}<br>
+    {{ form.email.label }}<br>
+    {{ form.email(class="form-control", size=30) }}<br>
+    {{ form.user_type.label }}<br>
+    {{ form.user_type(class="form-control") }}<br>
+    {{ form.phone.label }}<br>
+    {{ form.phone(class="form-control", size=15) }}<br>
+    {{ form.address.label }}<br>
+    {{ form.address(class="form-control", size=50) }}<br>
+    {{ form.age.label }}<br>
+    {{ form.age(class="form-control", size=3) }}<br>
+    {{ form.speciality.label }}<br>
+    {{ form.speciality(class="form-control", size=50) }}<br>
+    {{ form.access_level.label }}<br>
+    {{ form.access_level(class="form-control", size=3) }}<br>
+    {{ form.pay_rate.label }}<br>
+    {{ form.pay_rate(class="form-control", size=10) }}<br>
+    {{ form.submit(class="btn btn-primary") }}
+</form>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block left_col %}
+<h2 class="members-heading">Members</h2>
+<form method="get" action="{{ url_for('admin_bp.members') }}" id="member-search-form">
+    <input type="text" name="username" placeholder="Search by username">
+    <select name="user_type">
+        <option value="">User types</option>
+        <option value="admin">Admin</option>
+        <option value="client">Client</option>
+        <option value="professional">Professional</option>
+    </select>
+    <input type="number" name="phone" placeholder="phone number">
+    <button type="submit">Search</button>
+</form>
+
+{% endblock %}
+{% block right_col %}
+<table id="members-table" class="styled-table">
+    <thead>
+        <tr>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Address</th>
+            <th>Age</th>
+            <th>User Type</th>
+            <th>Speciality</th>
+            <th>Access Level</th>
+            <th>Pay Rate</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for member in members %}
+        <tr>
+            <td>{{ member.user_name }}</td>
+            <td>{{ member.email }}</td>
+            <td>{{ member.phone_number }}</td>
+            <td>{{ member.address }}</td>
+            <td>{{ member.age }}</td>
+            <td>{{ member.user_type }}</td>
+            <td>{{ member.speciality }}</td>
+            <td>{{ member.access_level }}</td>
+            <td>{{ member.pay_rate }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

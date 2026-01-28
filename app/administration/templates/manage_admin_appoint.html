@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block left_col %}
+<h2 class="members-heading">Administration Appoint</h2>
+<a href="{{ url_for('admin_bp.admin_logs') }}" class="link-btn">View Admin Logs</a>
+<a href="{{ url_for('user_bp.user_logs') }}" class="link-btn {% if request.endpoint == 'user_bp.user_logs' %}active{% endif %}">User Logs</a>
+
+{% endblock %}
+
+{% block right_col %}
+<!-- Add Appointment Button -->
+<div id="member-forms-container">
+    <div id="appoint-report">
+        <fieldset class="member-form-block">
+            <legend>Add Appointment</legend>
+            <a href="{{ url_for('admin_bp.add_appointment') }}" class="btn btn-primary">Add</a>
+        </fieldset>
+        
+        <fieldset class="member-form-block">
+            <legend>Add Report</legend>
+            <a href="{{ url_for('admin_bp.add_report') }}" class="btn btn-primary">Add</a>
+        </fieldset>
+        
+        <fieldset class="member-form-block">
+            <legend>Edit Appointment</legend>
+            <a href="{{ url_for('admin_bp.edit_appointment', appointment_id=1) }}" class="btn btn-primary">Edit</a>
+        </fieldset>
+        
+        <fieldset class="member-form-block">
+            <legend>Edit Report</legend>
+            <a href="{{ url_for('admin_bp.edit_report') }}" class="btn btn-primary">Edit</a>
+        </fieldset>
+        
+        <fieldset class="member-form-block">
+            <legend>Delete Appointment</legend>
+            <a href="{{ url_for('admin_bp.delete_appointment', appointment_id=1) }}" class="btn btn-danger">Delete</a>
+        </fieldset>
+        
+        <fieldset class="member-form-block">
+            <legend>Delete Report</legend>
+            <a href="{{ url_for('admin_bp.delete_report') }}" class="btn btn-danger">Delete</a>
+        </fieldset>
+    </div>            
+</div>
+{% endblock %}
